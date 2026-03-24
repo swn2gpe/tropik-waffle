@@ -1,0 +1,13 @@
+var/
+vendor/
+node_modules/
+.git/
+.env.local
+.env.*.local
+*.log
+docker-compose.override.yaml
+compose.override.yaml
+*.sql
+*.py
+*.ps1
+*.txt

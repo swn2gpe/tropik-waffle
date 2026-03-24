@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color:#fff; --text-main:#000; --text-muted:#545454; --bg-muted:#f3f3f3; --accent-orange:#FB8500; --border-color:#e2e2e2; --btn-bg:#000; --btn-text:#fff; }
+        [data-theme="dark"] { --bg-color:#121212; --text-main:#fff; --text-muted:#a0a0a0; --bg-muted:#2a2a2a; --accent-orange:#FB8500; --border-color:#333; --btn-bg:#fff; --btn-text:#000; }
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body { font-family:'Manrope',sans-serif; background:var(--bg-color); color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; transition:background-color .3s,color .3s; }
+
+        .payment-card { background:var(--bg-muted); border-radius:24px; padding:40px 48px; max-width:520px; width:100%; }
+        .payment-card h1 { font-size:26px; font-weight:800; margin-bottom:6px; }
+        .payment-card .subtitle { color:var(--text-muted); font-size:14px; margin-bottom:28px; }
+
+        .order-summary { background:var(--bg-color); border-radius:14px; padding:16px 20px; margin-bottom:28px; border:1px solid var(--border-color); }
+        .order-summary .line { display:flex; justify-content:space-between; font-size:14px; padding:4px 0; }
+        .order-summary .line.total { font-size:18px; font-weight:800; border-top:1.5px solid var(--border-color); padding-top:12px; margin-top:8px; }
+        .order-summary .line.total span:last-child { color:var(--accent-orange); }
+
+        .form-group { margin-bottom:18px; }
+        .form-group label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; }
+        .form-group input { width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-color); color:var(--text-main); font-family:inherit; font-size:15px; outline:none; transition:border-color .2s; }
+        .form-group input:focus { border-color:var(--accent-orange); }
+        .form-group input::placeholder { color:var(--text-muted); opacity:.6; }
+        .row { display:flex; gap:14px; }
+        .row .form-group { flex:1; }
+
+        .card-icon { display:flex; align-items:center; gap:8px; margin-bottom:20px; }
+        .card-icon span { font-size:28px; }
+
+        .btn-pay { width:100%; padding:15px; border:none; border-radius:30px; background:var(--accent-orange); color:#fff; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; transition:opacity .2s; margin-top:8px; }
+        .btn-pay:hover { opacity:.85; }
+        .btn-pay:disabled { opacity:.5; cursor:not-allowed; }
+
+        .btn-cancel { display:block; text-align:center; margin-top:16px; color:var(--text-muted); font-size:13px; text-decoration:none; font-weight:600; }
+        .btn-cancel:hover { color:var(--accent-orange); }
+
+        .secure-badge { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:20px; font-size:12px; color:var(--text-muted); }
+
+        .processing { display:none; flex-direction:column; align-items:center; gap:16px; padding:40px 0; }
+        .processing.active { display:flex; }
+        .spinner { width:40px; height:40px; border:4px solid var(--border-color); border-top:4px solid var(--accent-orange); border-radius:50%; animation:spin .8s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        .payment-form.hidden { display:none; }
+
+        /* Wallet */
+        .wallet-section { margin-bottom:24px; }
+        .wallet-section h3 { font-size:15px; font-weight:800; margin-bottom:12px; }
+        .wallet-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+        .wallet-option { display:flex; align-items:center; gap:12px; background:var(--bg-color); border:2px solid var(--border-color); border-radius:14px; padding:14px 16px; cursor:pointer; transition:border-color .2s; }
+        .wallet-option:hover, .wallet-option.selected { border-color:var(--accent-orange); }
+        .wallet-option .wallet-icon { font-size:24px; }
+        .wallet-option .wallet-info { flex:1; }
+        .wallet-option .wallet-brand { font-weight:700; font-size:14px; }
+        .wallet-option .wallet-num { font-size:13px; color:var(--text-muted); }
+        .wallet-option .wallet-check { width:22px; height:22px; border-radius:50%; border:2px solid var(--border-color); display:flex; align-items:center; justify-content:center; font-size:13px; transition:all .2s; }
+        .wallet-option.selected .wallet-check { background:var(--accent-orange); border-color:var(--accent-orange); color:#fff; }
+        .wallet-or { text-align:center; font-size:13px; color:var(--text-muted); margin:16px 0; font-weight:600; }
+        .new-card-toggle { background:none; border:2px dashed var(--border-color); border-radius:14px; padding:14px; width:100%; font-family:inherit; font-size:14px; font-weight:700; color:var(--text-muted); cursor:pointer; transition:border-color .2s,color .2s; }
+        .new-card-toggle:hover { border-color:var(--accent-orange); color:var(--accent-orange); }
+        .new-card-fields { display:none; }
+        .new-card-fields.visible { display:block; }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <h1>💳 Paiement</h1>
+        <p class="subtitle">Commande #{{ order.id }} – Tropik Waffle</p>
+
+        <div class="order-summary">
+            {% for item in order.items %}
+            <div class="line">
+                <span>{{ item.productName }} × {{ item.quantity }}</span>
+                <span>{{ item.lineTotal|number_format(2, ',', ' ') }} €</span>
+            </div>
+            {% endfor %}
+            {% if order.discount > 0 %}
+            <div class="line" style="color:#22a722;font-weight:600">
+                <span>Réduction{% if order.promoCode %} ({{ order.promoCode }}){% endif %}</span>
+                <span>−{{ order.discount|number_format(2, ',', ' ') }} €</span>
+            </div>
+            {% endif %}
+            <div class="line">
+                <span>Frais de service</span>
+                <span>{{ order.deliveryFee|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="line total">
+                <span>Total</span>
+                <span>{{ order.total|number_format(2, ',', ' ') }} €</span>
+            </div>
+        </div>
+
+        <form method="post" id="paymentForm" class="payment-form" onsubmit="return handlePay(event)">
+
+            {% if walletCards is defined and walletCards is not empty %}
+            <div class="wallet-section">
+                <h3>💳 Mes cartes enregistrées</h3>
+                <div class="wallet-list">
+                    {% for card in walletCards %}
+                    <div class="wallet-option {{ card.isDefault ? 'selected' : '' }}" onclick="selectWallet(this, '{{ card.id }}')">
+                        <span class="wallet-icon">
+                            {% if card.brand == 'Visa' %}💙
+                            {% elseif card.brand == 'Mastercard' %}🔴
+                            {% elseif card.brand == 'Amex' %}💚
+                            {% else %}💳{% endif %}
+                        </span>
+                        <div class="wallet-info">
+                            <div class="wallet-brand">{{ card.brand }}</div>
+                            <div class="wallet-num">•••• {{ card.last4 }} · Exp. {{ card.expiry }}</div>
+                        </div>
+                        <div class="wallet-check">✓</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="wallet-or">— ou —</div>
+
+                <button type="button" class="new-card-toggle" onclick="toggleNewCard()">
+                    + Utiliser une autre carte
+                </button>
+            </div>
+            {% endif %}
+
+            <div class="new-card-fields {{ (walletCards is defined and walletCards is not empty) ? '' : 'visible' }}" id="newCardFields">
+                <div class="card-icon">
+                    <span>💳</span>
+                    <span>🏦</span>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de carte</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="off">
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Expiration</label>
+                        <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>CVC</label>
+                        <input type="text" id="cardCvc" placeholder="123" maxlength="3" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Titulaire de la carte</label>
+                    <input type="text" id="cardName" placeholder="NOM PRÉNOM" autocomplete="off">
+                </div>
+            </div>
+
+            <input type="hidden" id="walletCardId" name="wallet_card_id" value="{{ walletCards is defined and walletCards is not empty ? (walletCards|filter(c => c.isDefault)|first).id|default('') : '' }}">
+
+            <button type="submit" class="btn-pay" id="btnPay">Payer {{ order.total|number_format(2, ',', ' ') }} €</button>
+        </form>
+
+        <div class="processing" id="processing">
+            <div class="spinner"></div>
+            <p style="font-weight:700;font-size:15px;">Traitement du paiement...</p>
+        </div>
+
+        <a href="{{ path('app_panier') }}" class="btn-cancel">← Retour au panier</a>
+
+        <div class="secure-badge">
+            🔒 Paiement sécurisé (simulation)
+        </div>
+    </div>
+
+    <script>
+        const t = localStorage.getItem('theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+
+        // Wallet selection
+        let selectedWalletId = document.getElementById('walletCardId').value || '';
+
+        function selectWallet(el, cardId) {
+            document.querySelectorAll('.wallet-option').forEach(w => w.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedWalletId = cardId;
+            document.getElementById('walletCardId').value = cardId;
+
+            // Masquer les champs nouvelle carte
+            document.getElementById('newCardFields').classList.remove('visible');
+            // Retirer required des inputs
+            toggleNewCardRequired(false);
+        }
+
+        function toggleNewCard() {
+            const fields = document.getElementById('newCardFields');
+            const isVisible = fields.classList.contains('visible');
+            if (isVisible) {
+                fields.classList.remove('visible');
+            } else {
+                fields.classList.add('visible');
+                // Désélectionner la carte wallet
+                document.querySelectorAll('.wallet-option').forEach(w => w.classList.remove('selected'));
+                selectedWalletId = '';
+                document.getElementById('walletCardId').value = '';
+                toggleNewCardRequired(true);
+            }
+        }
+
+        function toggleNewCardRequired(required) {
+            ['cardNumber','cardExpiry','cardCvc','cardName'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) { if (required) el.setAttribute('required',''); else el.removeAttribute('required'); }
+            });
+        }
+
+        // Si une carte wallet est pré-sélectionnée, pas de required sur les champs
+        if (selectedWalletId) toggleNewCardRequired(false);
+        // Si aucune carte wallet, forcer les champs visibles et required
+        if (!selectedWalletId && document.getElementById('newCardFields')) {
+            document.getElementById('newCardFields').classList.add('visible');
+            toggleNewCardRequired(true);
+        }
+
+        // Formatage auto du numéro de carte
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+            e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+        });
+
+        // Formatage auto de l'expiration
+        document.getElementById('cardExpiry').addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+            if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
+            e.target.value = v;
+        });
+
+        // CVC : chiffres uniquement
+        document.getElementById('cardCvc').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+        });
+
+        function handlePay(e) {
+            e.preventDefault();
+
+            // Vérifier qu'on a soit une carte wallet soit les champs remplis
+            if (!selectedWalletId) {
+                const num = document.getElementById('cardNumber').value.replace(/\s/g,'');
+                const exp = document.getElementById('cardExpiry').value;
+                const cvc = document.getElementById('cardCvc').value;
+                const name = document.getElementById('cardName').value.trim();
+                if (num.length < 16 || exp.length < 5 || cvc.length < 3 || !name) {
+                    return false;
+                }
+            }
+
+            document.getElementById('paymentForm').classList.add('hidden');
+            document.getElementById('processing').classList.add('active');
+            document.querySelector('.btn-cancel').style.display = 'none';
+
+            // Simule un délai de traitement puis soumet le formulaire
+            setTimeout(function() {
+                document.getElementById('paymentForm').submit();
+            }, 1500);
+            return false;
+        }
+    </script>
+</body>
+</html>

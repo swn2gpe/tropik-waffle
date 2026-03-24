@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - Tropik Waffle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color:#ffffff;--text-main:#000000;--text-muted:#545454;--bg-muted:#f3f3f3;--accent-orange:#FB8500;--border-color:#e2e2e2;--btn-bg:#000000;--btn-text:#ffffff; }
+        [data-theme="dark"] { --bg-color:#121212;--text-main:#ffffff;--text-muted:#a0a0a0;--bg-muted:#2a2a2a;--accent-orange:#FB8500;--border-color:#333333;--btn-bg:#ffffff;--btn-text:#000000; }
+        * { box-sizing: border-box; }
+        body { font-family:'Manrope',sans-serif;margin:0;background:var(--bg-color);color:var(--text-main);transition:background-color 0.3s,color 0.3s; }
+        header { display:flex;align-items:center;justify-content:space-between;padding:15px 40px;border-bottom:1px solid var(--border-color);position:sticky;top:0;background:var(--bg-color);z-index:100;transition:background-color 0.3s; }
+        .logo { font-size:24px;font-weight:800;text-decoration:none;color:var(--text-main); }
+        .logo span { color:var(--accent-orange); }
+        .header-actions { display:flex;align-items:center;gap:15px; }
+        .theme-toggle { background:var(--bg-muted);border:none;border-radius:50%;width:45px;height:45px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center; transition:background-color 0.3s; }
+        .btn-outline { background:var(--bg-muted);color:var(--text-main);padding:10px 20px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px;transition:filter 0.2s; border:none;cursor:pointer;font-family:inherit; }
+        .btn-outline:hover { filter:brightness(0.9); }
+        .btn-danger { background:#e03131;color:#fff;padding:10px 20px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px;transition:opacity 0.2s; }
+        .btn-danger:hover { opacity:0.85; }
+
+        main { max-width:900px;margin:0 auto;padding:50px 40px; }
+        @media(max-width:700px){ main{padding:30px 18px;} header{padding:14px 18px;} }
+
+        /* Avatar & entête */
+        .profile-header { display:flex;align-items:center;gap:24px;margin-bottom:48px; }
+        .avatar { width:82px;height:82px;border-radius:50%;background:var(--accent-orange);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:-1px;position:relative;overflow:hidden; }
+        .avatar img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
+        .avatar-wrapper { position:relative;width:82px;height:82px;flex-shrink:0;cursor:pointer; }
+        .avatar-wrapper:hover .avatar-overlay { opacity:1; }
+        .avatar-overlay { position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,0.50);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;pointer-events:none; }
+        .avatar-overlay span { color:#fff;font-size:22px; }
+        .avatar-upload-input { display:none; }
+        .profile-header-info h1 { font-size:28px;font-weight:800;margin:0 0 5px 0; }
+        .profile-header-info p { color:var(--text-muted);margin:0;font-size:14px; }
+        .badge-member { display:inline-block;background:var(--accent-orange);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
+
+        /* Alertes */
+        .alert-error { background:#ffeaea;color:#c0392b;border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:24px;font-weight:600; }
+        .alert-success { background:#eafaf1;color:#1a7a40;border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:24px;font-weight:600; }
+
+        /* Sections */
+        .section { background:var(--bg-muted);border-radius:20px;padding:32px;margin-bottom:22px;transition:background-color 0.3s; }
+        .section-title { font-size:19px;font-weight:800;margin:0 0 22px 0;display:flex;align-items:center;gap:8px; }
+
+        /* Stats */
+        .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:14px; }
+        @media(max-width:500px){ .stats{grid-template-columns:1fr 1fr;} }
+        .stat-card { background:var(--bg-color);border-radius:16px;padding:22px 16px;text-align:center;transition:background-color 0.3s; }
+        .stat-card .num { font-size:28px;font-weight:800;color:var(--accent-orange); }
+        .stat-card .label { font-size:12px;color:var(--text-muted);margin-top:5px;font-weight:600; }
+
+        /* Formulaires */
+        .row { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+        @media(max-width:500px){ .row{grid-template-columns:1fr;} }
+        .form-group { margin-bottom:16px; }
+        .form-group label { display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-muted); }
+        .form-group input { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s; }
+        .form-group input:focus { border-color:var(--accent-orange); }
+        .form-group input[readonly] { opacity:0.55;cursor:default; }
+        .save-btn { background:var(--accent-orange);color:#fff;border:none;border-radius:30px;padding:13px 32px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity 0.2s;margin-top:6px; }
+        .save-btn:hover { opacity:0.88; }
+
+        /* Zone danger */
+        .danger-zone { border:2px solid #e03131;border-radius:20px;padding:28px; }
+        .danger-zone .section-title { color:#e03131; }
+        .danger-zone p { color:var(--text-muted);font-size:14px;margin:0 0 16px 0; }
+        .delete-btn { background:#e03131;color:#fff;border:none;border-radius:30px;padding:12px 28px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity 0.2s; }
+        .delete-btn:hover { opacity:0.85; }
+
+        /* Favoris */
+        .fav-card { background:var(--bg-color);border-radius:16px;overflow:hidden;display:flex;flex-direction:column; }
+        .fav-card img { width:100%;height:130px;object-fit:cover; }
+        .fav-card-body { padding:12px;display:flex;flex-direction:column;gap:6px; }
+        .fav-card-body h4 { margin:0;font-size:14px;font-weight:700; }
+        .fav-card-body span { color:var(--accent-orange);font-weight:700;font-size:14px; }
+        .fav-card-actions { display:flex;gap:8px;margin-top:6px; }
+        .fav-card-actions button { flex:1;border:none;border-radius:10px;padding:8px 0;font-size:12px;font-weight:600;cursor:pointer; }
+        .fav-add-btn { background:var(--accent-orange);color:#fff; }
+        .fav-del-btn { background:#333;color:#ff5555; }
+
+        /* Wallet */
+        .wallet-cards { display:flex;flex-direction:column;gap:12px;margin-bottom:20px; }
+        .wallet-card { display:flex;align-items:center;gap:16px;background:var(--bg-color);border-radius:16px;padding:18px 20px;transition:background-color 0.3s;position:relative; }
+        .wallet-card.is-default { border:2px solid var(--accent-orange); }
+        .wallet-card .card-icon { font-size:32px;flex-shrink:0; }
+        .wallet-card .card-info { flex:1; }
+        .wallet-card .card-brand { font-weight:700;font-size:15px; }
+        .wallet-card .card-number { color:var(--text-muted);font-size:13px;margin-top:2px; }
+        .wallet-card .card-expiry { color:var(--text-muted);font-size:12px; }
+        .wallet-card .card-actions { display:flex;gap:8px;align-items:center; }
+        .wallet-card .badge-default { background:var(--accent-orange);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px; }
+        .card-btn { background:var(--bg-muted);border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text-main);transition:filter 0.2s; }
+        .card-btn:hover { filter:brightness(0.85); }
+        .card-btn.danger { background:#e03131;color:#fff; }
+        .wallet-empty { color:var(--text-muted);font-size:14px;text-align:center;padding:30px 0; }
+        .add-card-toggle { background:none;border:2px dashed var(--border-color);border-radius:16px;padding:18px;text-align:center;cursor:pointer;color:var(--text-muted);font-weight:700;font-size:14px;font-family:inherit;width:100%;transition:border-color 0.2s; }
+        .add-card-toggle:hover { border-color:var(--accent-orange);color:var(--accent-orange); }
+        .add-card-form { display:none;margin-top:16px; }
+        .add-card-form.visible { display:block; }
+
+        /* Section admin */
+        .admin-section { border:2px solid var(--accent-orange);border-radius:20px;padding:32px;margin-bottom:22px; }
+        .admin-section .section-title { color:var(--accent-orange); }
+        .badge-admin { display:inline-block;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
+        .form-group select { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none; }
+        .form-group select:focus { border-color:var(--accent-orange); }
+        .form-group textarea { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;resize:vertical;min-height:90px; }
+        .form-group textarea:focus { border-color:var(--accent-orange); }
+
+        /* Section admin */
+        .admin-section { border:2px solid var(--accent-orange);border-radius:20px;padding:32px;margin-bottom:22px; }
+        .admin-section .section-title { color:var(--accent-orange); }
+        .badge-admin { display:inline-block;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
+        .form-group select { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none; }
+        .form-group select:focus { border-color:var(--accent-orange); }
+        .form-group textarea { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;resize:vertical;min-height:90px; }
+        .form-group textarea:focus { border-color:var(--accent-orange); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
+        <div class="header-actions">
+            <a href="{{ path('app_menu') }}" class="btn-outline">🍽️ Menu</a>
+            <a href="{{ path('app_panier') }}" class="btn-outline">🛒 Panier</a>
+            <a href="{{ path('app_order_history') }}" class="btn-outline">📦 Commandes</a>
+            <button class="theme-toggle" id="theme-toggle">🌙</button>
+            <a href="{{ path('app_logout') }}" class="btn-danger">Déconnexion</a>
+        </div>
+    </header>
+
+    <main>
+        {% if error %}
+            <div class="alert-error">⚠️ {{ error }}</div>
+        {% endif %}
+        {% if success %}
+            <div class="alert-success">✓ {{ success }}</div>
+        {% endif %}
+
+        {# ─── En-tête profil ─── #}
+        <div class="profile-header">
+            <form method="POST" action="{{ path('app_profil') }}" enctype="multipart/form-data" id="photo-form">
+                <input type="hidden" name="action" value="upload_photo">
+                <input type="file" name="photo" id="photo-input" class="avatar-upload-input" accept="image/*">
+                <div class="avatar-wrapper" onclick="document.getElementById('photo-input').click()">
+                    <div class="avatar">
+                        {% if user.photo %}
+                            <img src="{{ asset('img/profiles/' ~ user.photo) }}" alt="Photo de profil">
+                        {% else %}
+                            {{ (user.firstName ? user.firstName : user.email) | first | upper }}
+                        {% endif %}
+                    </div>
+                    <div class="avatar-overlay"><span>📷</span></div>
+                </div>
+            </form>
+            <div class="profile-header-info">
+                <h1>
+                    {% if user.firstName or user.lastName %}
+                        {{ user.firstName }} {{ user.lastName }}
+                    {% else %}
+                        Mon profil
+                    {% endif %}
+                    <span class="badge-member">Membre</span>
+                </h1>
+                <p>{{ user.email }} · Inscrit le {{ user.createdAt | date('d/m/Y') }}</p>
+            </div>
+        </div>
+
+        {# ─── Stats ─── #}
+        <div class="section">
+            <h2 class="section-title">📊 Mes statistiques</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="num">0</div>
+                    <div class="label">Commandes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">0 €</div>
+                    <div class="label">Total dépensé</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">🥙</div>
+                    <div class="label">Waffle favori</div>
+                </div>
+            </div>
+        </div>
+
+        {# ─── Infos personnelles ─── #}
+        <div class="section">
+            <h2 class="section-title">👤 Mes informations</h2>
+            <form method="POST" action="{{ path('app_profil') }}">
+                <input type="hidden" name="action" value="update_info">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" name="firstName" value="{{ user.firstName ?? '' }}" placeholder="Jean">
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" name="lastName" value="{{ user.lastName ?? '' }}" placeholder="Dupont">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Email (non modifiable)</label>
+                        <input type="email" value="{{ user.email }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" name="phone" value="{{ user.phone ?? '' }}" placeholder="06 00 00 00 00">
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">💾 Sauvegarder</button>
+            </form>
+        </div>
+
+        {# ─── Changer le mot de passe ─── #}
+        <div class="section">
+            <h2 class="section-title">🔒 Changer de mot de passe</h2>
+            <form method="POST" action="{{ path('app_profil') }}">
+                <input type="hidden" name="action" value="change_password">
+                <div class="form-group">
+                    <label>Mot de passe actuel</label>
+                    <input type="password" name="currentPassword" placeholder="••••••••" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Nouveau mot de passe</label>
+                        <input type="password" name="newPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmer le nouveau</label>
+                        <input type="password" name="confirmPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">🔑 Mettre à jour</button>
+            </form>
+        </div>
+
+        {# ─── Favoris ─── #}
+        <div class="section" id="section-favoris">
+            <h2 class="section-title">❤️ Mes Favoris</h2>
+            <div id="fav-empty" class="wallet-empty">Aucun favori pour l'instant. Ajoutez-en depuis le menu !</div>
+            <div id="fav-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;"></div>
+        </div>
+
+        {# ─── Wallet ─── #}
+        <div class="section">
+            <h2 class="section-title">💳 Mon Wallet</h2>
+
+            {% set cards = user.walletCards %}
+
+            {% if cards is empty %}
+                <div class="wallet-empty">Aucune carte enregistrée. Ajoutez-en une pour payer plus vite !</div>
+            {% else %}
+                <div class="wallet-cards">
+                    {% for card in cards %}
+                        <div class="wallet-card {{ card.isDefault ? 'is-default' : '' }}">
+                            <div class="card-icon">
+                                {% if card.brand == 'Visa' %}💙
+                                {% elseif card.brand == 'Mastercard' %}🔴
+                                {% elseif card.brand == 'Amex' %}💚
+                                {% else %}💳{% endif %}
+                            </div>
+                            <div class="card-info">
+                                <div class="card-brand">{{ card.brand }}</div>
+                                <div class="card-number">•••• •••• •••• {{ card.last4 }}</div>
+                                <div class="card-expiry">Expire {{ card.expiry }} · {{ card.name }}</div>
+                            </div>
+                            <div class="card-actions">
+                                {% if card.isDefault %}
+                                    <span class="badge-default">Par défaut</span>
+                                {% else %}
+                                    <form method="POST" action="{{ path('app_profil') }}" style="display:inline">
+                                        <input type="hidden" name="action" value="set_default_card">
+                                        <input type="hidden" name="card_id" value="{{ card.id }}">
+                                        <button type="submit" class="card-btn">Définir par défaut</button>
+                                    </form>
+                                {% endif %}
+                                <form method="POST" action="{{ path('app_profil') }}" style="display:inline" onsubmit="return confirm('Supprimer cette carte ?')">
+                                    <input type="hidden" name="action" value="remove_card">
+                                    <input type="hidden" name="card_id" value="{{ card.id }}">
+                                    <button type="submit" class="card-btn danger">✕</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <button class="add-card-toggle" onclick="document.getElementById('add-card-form').classList.toggle('visible')">+ Ajouter une carte</button>
+
+            <div class="add-card-form" id="add-card-form">
+                <form method="POST" action="{{ path('app_profil') }}">
+                    <input type="hidden" name="action" value="add_card">
+                    <div class="form-group">
+                        <label>Numéro de la carte</label>
+                        <input type="text" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19" required id="card-number-input">
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Date d'expiration</label>
+                            <input type="text" name="card_expiry" placeholder="MM/AA" maxlength="5" required id="card-expiry-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Nom sur la carte</label>
+                            <input type="text" name="card_name" placeholder="JEAN DUPONT" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="save-btn">💳 Enregistrer la carte</button>
+                </form>
+            </div>
+        </div>
+
+        {# ─── Section Admin : Ajouter un waffle ─── #}
+        {% if is_granted('ROLE_ADMIN') %}
+        <div class="admin-section">
+            <h2 class="section-title">� Ajouter un waffle <span class="badge-admin">Admin</span></h2>
+            <form method="POST" action="{{ path('app_profil') }}">
+                <input type="hidden" name="action" value="add_bokit">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Nom du waffle *</label>
+                        <input type="text" name="name" placeholder="ex : Waffle Poulet" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie *</label>
+                        <select name="category" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="precompose">Précomposé</option>
+                            <option value="custom_complet">Custom complet</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>URL de l'image *</label>
+                    <input type="url" name="image" placeholder="https://..." required>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" placeholder="Décrivez le waffle..." required></textarea>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Prix *</label>
+                        <input type="text" name="price" placeholder="ex : 4.50 €" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Note (0 à 5)</label>
+                        <input type="number" name="rating" step="0.1" min="0" max="5" value="4.5">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Frais de livraison</label>
+                        <input type="text" name="delivery" placeholder="Frais de livraison : 0.99 €">
+                    </div>
+                    <div class="form-group">
+                        <label>Délai</label>
+                        <input type="text" name="time" placeholder="15-25 min">
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">➕ Ajouter le waffle</button>
+            </form>
+        </div>
+
+        {# ─── Section Admin : Ajouter une gaufre ─── #}
+        <div class="admin-section">
+            <h2 class="section-title">🧇 Ajouter une gaufre <span class="badge-admin">Admin</span></h2>
+            <form method="POST" action="{{ path('app_profil') }}">
+                <input type="hidden" name="action" value="add_gaufre">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Nom de la gaufre *</label>
+                        <input type="text" name="name" placeholder="ex : Gaufre Nordique" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie *</label>
+                        <select name="category" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="salee">🥙 Salée</option>
+                            <option value="sucree_salee">🍯 Sucrée-Salée</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image *<small style="font-weight:400;color:var(--text-muted)"> — URL (https://…) ou chemin local (/img/nom.png)</small></label>
+                    <input type="text" name="image" placeholder="/img/gaufre_exemple.png" required>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" placeholder="Ingrédients, garnitures…" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Prix * <small style="font-weight:400;color:var(--text-muted)">(ex : 9.50 EUR)</small></label>
+                        <input type="text" name="price" placeholder="ex : 9.50 EUR" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Note (0 à 5)</label>
+                        <input type="number" name="rating" step="0.1" min="0" max="5" value="4.8">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Livraison <small style="font-weight:400;color:var(--text-muted)">(défaut : Inclus)</small></label>
+                        <input type="text" name="delivery" placeholder="Inclus">
+                    </div>
+                    <div class="form-group">
+                        <label>Délai <small style="font-weight:400;color:var(--text-muted)">(défaut : 8 min)</small></label>
+                        <input type="text" name="time" placeholder="8 min">
+                    </div>
+                </div>
+                <button type="submit" class="save-btn">🧇 Ajouter la gaufre</button>
+            </form>
+        </div>
+        {% endif %}
+
+        
+        {# ─── Section Admin : Ajouter une Offre ─── #}
+        <div class="admin-section">
+            <h2 class="section-title">🎁 Ajouter une offre/pack <span class="badge-admin">Admin</span></h2>
+            <form method="POST" action="{{ path('app_profil') }}">
+                <input type="hidden" name="action" value="add_offer">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Titre de l'offre *</label>
+                        <input type="text" name="title" placeholder="ex : Pack Famille" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Thème couleur *</label>
+                        <select name="theme" required>
+                            <option value="">-- Choisir --</option>
+                            <option value="orange">🍊 Orange (par défaut)</option>
+                            <option value="green">🍏 Vert (Pack/Famille)</option>
+                            <option value="pink">🍓 Rose (Goûter/Sucré)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description (Aperçu) *</label>
+                    <textarea name="description" rows="2" placeholder="Ex : 4 Gaufres Salées + 4 Desserts..." required style="width:100%; border:1px solid #ccc; border-radius:8px; padding:12px;"></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Prix affiché *</label>
+                        <input type="text" name="price_display" placeholder="ex : 39.00 €" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Texte secondaire / Ancien prix</label>
+                        <input type="text" name="sub_display" placeholder="ex : 52.00 €">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Émoji / Icône *</label>
+                        <input type="text" name="icon" placeholder="ex : 👨‍👩‍👧‍👦" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Texte du bouton *</label>
+                        <input type="text" name="button_text" placeholder="ex : Ajouter au panier" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">➕ Ajouter l'offre</button>
+            </form>
+        </div>
+
+        {# ─── Zone danger ─── #}
+        <div class="danger-zone">
+            <h2 class="section-title">⚠️ Zone de danger</h2>
+            <p>La suppression de votre compte est définitive. Toutes vos données seront perdues.</p>
+            <button class="delete-btn" onclick="confirmDelete()">Supprimer mon compte</button>
+        </div>
+    </main>
+
+    <script>
+        // Thème
+        const toggle = document.getElementById('theme-toggle');
+        const theme = localStorage.getItem('theme') || 'light';
+        if (theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); toggle.textContent = '☀️'; }
+        toggle.addEventListener('click', () => {
+            const t = document.documentElement.getAttribute('data-theme');
+            if (t === 'dark') { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); toggle.textContent = '🌙'; }
+            else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); toggle.textContent = '☀️'; }
+        });
+
+        // Auto-submit quand une photo est choisie
+        document.getElementById('photo-input').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                document.getElementById('photo-form').submit();
+            }
+        });
+
+        function confirmDelete() {
+            if (confirm('Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action est irréversible.')) {
+                window.location.href = '{{ path('app_logout') }}';
+            }
+        }
+
+        // Formatage numéro de carte (espaces tous les 4 chiffres)
+        const cardInput = document.getElementById('card-number-input');
+        if (cardInput) {
+            cardInput.addEventListener('input', function() {
+                let v = this.value.replace(/\D/g, '').substring(0, 16);
+                this.value = v.replace(/(.{4})/g, '$1 ').trim();
+            });
+        }
+        // Formatage expiration MM/AA
+        const expiryInput = document.getElementById('card-expiry-input');
+        if (expiryInput) {
+            expiryInput.addEventListener('input', function() {
+                let v = this.value.replace(/\D/g, '').substring(0, 4);
+                if (v.length >= 3) { v = v.substring(0, 2) + '/' + v.substring(2); }
+                this.value = v;
+            });
+        }
+
+        /* ── Favoris profil ── */
+        (function loadFavs() {
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem('waffle_favorites')) || []; } catch(e) {}
+            const grid = document.getElementById('fav-grid');
+            const empty = document.getElementById('fav-empty');
+            if (!grid) return;
+            if (!favs.length) { empty.style.display = ''; grid.innerHTML = ''; return; }
+            empty.style.display = 'none';
+            grid.innerHTML = favs.map((f, i) => `
+                <div class="fav-card">
+                    <img src="${f.image}" alt="${f.name}">
+                    <div class="fav-card-body">
+                        <h4>${f.name}</h4>
+                        <span>${f.price}</span>
+                        <div class="fav-card-actions">
+                            <button class="fav-add-btn" onclick="addFavToCart(${i})">🛒 Ajouter</button>
+                            <button class="fav-del-btn" onclick="removeFav(${i})">✕</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        })();
+        function removeFav(idx) {
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem('waffle_favorites')) || []; } catch(e) {}
+            favs.splice(idx, 1);
+            localStorage.setItem('waffle_favorites', JSON.stringify(favs));
+            location.reload();
+        }
+        function addFavToCart(idx) {
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem('waffle_favorites')) || []; } catch(e) {}
+            const f = favs[idx]; if (!f) return;
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('waffle_cart')) || []; } catch(e) {}
+            const ex = cart.find(c => c.name === f.name);
+            if (ex) { ex.qty++; } else { cart.push({ name: f.name, image: f.image, price: f.price, qty: 1 }); }
+            localStorage.setItem('waffle_cart', JSON.stringify(cart));
+            alert('Ajouté au panier !');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color:#fff; --text-main:#000; --text-muted:#545454; --bg-muted:#f3f3f3; --accent-orange:#FB8500; --border-color:#e2e2e2; --btn-bg:#000; --btn-text:#fff; }
+        [data-theme="dark"] { --bg-color:#121212; --text-main:#fff; --text-muted:#a0a0a0; --bg-muted:#2a2a2a; --accent-orange:#FB8500; --border-color:#333; --btn-bg:#fff; --btn-text:#000; }
+        * { box-sizing: border-box; }
+        body { font-family:'Manrope',sans-serif; margin:0; background:var(--bg-color); color:var(--text-main); transition:background-color .3s,color .3s; }
+        header { display:flex; align-items:center; justify-content:space-between; padding:14px 30px; border-bottom:1px solid var(--border-color); position:sticky; top:0; background:var(--bg-color); z-index:100; }
+        .logo { font-size:22px; font-weight:800; text-decoration:none; color:var(--text-main); }
+        .logo span { color:var(--accent-orange); }
+        .header-btn { background:var(--bg-muted); color:var(--text-main); padding:9px 18px; border-radius:30px; text-decoration:none; font-weight:700; font-size:14px; }
+        main { max-width:900px; margin:0 auto; padding:40px 30px; }
+        h1 { font-size:32px; font-weight:800; margin:0 0 30px; }
+        .empty { text-align:center; padding:80px 20px; color:var(--text-muted); }
+        .empty .icon { font-size:64px; margin-bottom:16px; }
+
+        .order-card { background:var(--bg-muted); border-radius:18px; margin-bottom:20px; overflow:hidden; border:1.5px solid var(--border-color); transition:background-color .3s,border-color .3s; }
+        .order-head { display:flex; align-items:center; justify-content:space-between; padding:18px 24px; cursor:pointer; gap:10px; flex-wrap:wrap; }
+        .order-head:hover { filter:brightness(0.97); }
+        .order-meta { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+        .order-number { font-size:16px; font-weight:800; }
+        .order-date { font-size:13px; color:var(--text-muted); }
+        .order-mode { font-size:13px; font-weight:600; background:var(--bg-color); border-radius:50px; padding:4px 12px; border:1px solid var(--border-color); }
+        .order-total { font-size:18px; font-weight:800; color:var(--accent-orange); white-space:nowrap; }
+        .order-status { font-size:12px; font-weight:700; padding:3px 12px; border-radius:50px; background:#d3f9d8; color:#2f9e44; }
+        .order-body { border-top:1px solid var(--border-color); padding:18px 24px; display:none; }
+        .order-body.open { display:block; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); padding-bottom:10px; font-weight:700; }
+        td { padding:10px 0; border-top:1px solid var(--border-color); vertical-align:top; }
+        .item-name { font-weight:700; }
+        .item-extra { font-size:12px; color:var(--text-muted); margin-top:2px; }
+        .item-removed { font-size:12px; color:#e03131; margin-top:2px; }
+        .totals-row { display:flex; justify-content:flex-end; gap:40px; padding-top:16px; border-top:1px solid var(--border-color); margin-top:8px; }
+        .totals-row span { font-size:13px; color:var(--text-muted); }
+        .totals-row strong { font-size:16px; color:var(--accent-orange); }
+        .chevron { font-size:18px; transition:transform .3s; }
+        .chevron.open { transform:rotate(180deg); }
+
+        .back-btn { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); text-decoration:none; font-size:14px; font-weight:600; margin-bottom:28px; }
+        .back-btn:hover { color:var(--text-main); }
+
+        .reorder-btn { display:inline-flex;align-items:center;gap:6px;background:var(--accent-orange);color:#fff;border:none;border-radius:30px;padding:10px 20px;font-weight:700;font-size:13px;cursor:pointer;margin-top:14px;transition:transform .2s,opacity .2s; }
+        .reorder-btn:hover { transform:scale(1.04); }
+        .reorder-btn:disabled { opacity:.5;cursor:default; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <a href="{{ path('app_profil') }}" class="header-btn">👤 {{ app.user.firstName ?? app.user.email }}</a>
+            <a href="{{ path('app_menu') }}" class="header-btn">🌴 Menu</a>
+        </div>
+    </header>
+
+    <main>
+        <a href="{{ path('app_profil') }}" class="back-btn">← Retour au profil</a>
+        <h1>📦 Mes commandes</h1>
+
+        {% if orders is empty %}
+            <div class="empty">
+                <div class="icon">📭</div>
+                <p>Vous n'avez pas encore passé de commande.</p>
+                <a href="{{ path('app_menu') }}" style="color:var(--accent-orange);font-weight:700;text-decoration:none;">Découvrir le menu →</a>
+            </div>
+        {% else %}
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-head" onclick="toggleOrder({{ order.id }})">
+                    <div class="order-meta">
+                        <span class="order-number">#{{ order.id }}</span>
+                        <span class="order-date">{{ order.createdAt|date('d/m/Y à H:i') }}</span>
+                        <span class="order-mode">{% if order.mode == 'sur-place' %}🍽️ Sur Place{% else %}🛵 Emporter{% endif %}</span>
+                        <span class="order-status"{% if order.status != 'Terminée' %} style="background:#ffeaa7; color:#d35400;"{% endif %}>
+                            {{ order.status|upper }}
+                        </span>
+                        {% if order.status != 'Terminée' and order.status != 'Annulée' %}
+                        <a href="{{ path('app_order_tracking', {id: order.id}) }}" style="margin-left: 10px; font-size:12px; font-weight:bold; color: #3498db; text-decoration:none;">📍 Suivre</a>
+                        {% endif %}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:16px;">
+                        <span class="order-total">{{ order.total|number_format(2, ',', ' ') }} €</span>
+                        <span class="chevron" id="chevron-{{ order.id }}">▼</span>
+                    </div>
+                </div>
+                <div class="order-body" id="body-{{ order.id }}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th style="text-align:right">Qté</th>
+                                <th style="text-align:right">Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr>
+                                <td>
+                                    <div class="item-name">{{ item.productName }}</div>
+                                    {% if item.extras %}
+                                        <div class="item-extra">➕ {{ item.extras|map(e => e.name)|join(', ') }}</div>
+                                    {% endif %}
+                                    {% if item.removed %}
+                                        <div class="item-removed">➖ Sans : {{ item.removed|join(', ') }}</div>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align:right;font-weight:600">{{ item.quantity }}</td>
+                                <td style="text-align:right;font-weight:600">{{ item.lineTotal|number_format(2, ',', ' ') }} €</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="totals-row">
+                        {% if order.discount > 0 %}
+                        <span>Réduction : −{{ order.discount|number_format(2, ',', ' ') }} €</span>
+                        {% endif %}
+                        <span>Livraison : {{ order.deliveryFee|number_format(2, ',', ' ') }} €</span>
+                        <span><strong>Total : {{ order.total|number_format(2, ',', ' ') }} €</strong></span>
+                    </div>
+                    <button class="reorder-btn" onclick="reorder({{ order.id }}, this)">🔁 Recommander</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </main>
+
+    <script>
+        const t = localStorage.getItem('theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+
+        function toggleOrder(id) {
+            const body    = document.getElementById('body-' + id);
+            const chevron = document.getElementById('chevron-' + id);
+            body.classList.toggle('open');
+            chevron.classList.toggle('open');
+        }
+
+        function reorder(orderId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Chargement…';
+            fetch('/api/commande/' + orderId + '/reorder')
+                .then(r => { if (!r.ok) throw new Error('Erreur'); return r.json(); })
+                .then(data => {
+                    let cart = [];
+                    try { cart = JSON.parse(localStorage.getItem('waffle_cart')) || []; } catch(e) {}
+                    data.items.forEach(item => {
+                        const ex = cart.find(c => c.name === item.name);
+                        if (ex) { ex.qty += item.qty; }
+                        else { cart.push({ name: item.name, image: item.image, price: item.price, qty: item.qty }); }
+                    });
+                    localStorage.setItem('waffle_cart', JSON.stringify(cart));
+                    btn.textContent = '✓ Ajouté au panier !';
+                    setTimeout(() => { btn.textContent = '🔁 Recommander'; btn.disabled = false; }, 2000);
+                })
+                .catch(() => { btn.textContent = '❌ Erreur'; btn.disabled = false; });
+        }
+    </script>
+</body>
+</html>

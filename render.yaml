@@ -1,0 +1,25 @@
+databases:
+  - name: tropik-waffle-db
+    databaseName: tropik_waffle
+    user: tropik
+    plan: free
+
+services:
+  - type: web
+    name: tropik-waffle
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tropik-waffle-db
+          property: connectionString
+      - key: STRIPE_SECRET_KEY
+        value: sk_test_xxx
+      - key: STRIPE_WEBHOOK_SECRET
+        value: whsec_xxx

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Écran Cuisine - Tropik Waffle</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Refresh automatique toutes les 15 secondes -->
+    <meta http-equiv="refresh" content="15">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bg-muted: #222222;
+            --accent-orange: #FB8500;
+            --border-color: #333333;
+            --btn-prep: #3498db;
+            --btn-ready: #2ecc71;
+            --btn-cancel: #e74c3c;
+        }
+
+        body { 
+            font-family: 'Manrope', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            margin: 0; 
+            padding: 20px; 
+            min-height: 100vh;
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 { 
+            color: var(--text-main); 
+            margin: 0; 
+            font-weight: 800;
+            font-size: 2rem;
+        }
+
+        h1 span {
+            color: var(--accent-orange);
+        }
+
+        .btn-back {
+            background-color: var(--bg-muted);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s, transform 0.1s;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-back:hover {
+            background-color: #333;
+            transform: scale(1.02);
+        }
+
+        .kanban { 
+            display: flex; 
+            gap: 25px; 
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .column { 
+            flex: 1; 
+            min-width: 320px;
+            background-color: #18181b; 
+            border: 1px solid var(--border-color);
+            border-radius: 16px; 
+            padding: 24px; 
+            min-height: 80vh; 
+        }
+
+        .column h2 { 
+            text-align: center; 
+            padding-bottom: 15px; 
+            margin-top: 0; 
+            font-weight: 800;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .col-waiting { color: var(--accent-orange); border-bottom: 2px solid var(--border-color); }
+        .col-prep { color: var(--btn-prep); border-bottom: 2px solid var(--border-color); }
+
+        .order-card { 
+            background-color: var(--bg-muted); 
+            border-radius: 14px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-left: 5px solid var(--accent-orange);
+            transition: transform 0.2s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-prep {
+            border-left: 5px solid var(--btn-prep);
+        }
+
+        .order-header { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: 800; 
+            font-size: 1.15rem;
+            margin-bottom: 15px; 
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .order-mode { 
+            background: #ffffff; 
+            color: #000000; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .order-items { 
+            list-style: none; 
+            padding: 0; 
+            margin: 0; 
+            font-size: 1.05rem; 
+        }
+
+        .order-items li { 
+            margin-bottom: 12px; 
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid #555;
+        }
+
+        .order-items strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .order-items small {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .item-plus { color: var(--btn-ready); }
+        .item-minus { color: var(--btn-cancel); }
+
+        .actions { 
+            margin-top: 20px; 
+            display: flex; 
+            gap: 12px; 
+        }
+
+        .btn { 
+            flex: 1; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            font-size: 1rem;
+            color: #fff; 
+            text-align: center; 
+            text-decoration: none; 
+            transition: filter 0.2s, transform 0.1s;
+        }
+
+        .btn:hover { filter: brightness(1.1); transform: scale(1.02); }
+        .btn:active { transform: scale(0.98); }
+        
+        .btn-prep { background: var(--btn-prep); }
+        .btn-ready { background: var(--btn-ready); }
+        
+        .btn-cancel { 
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--btn-cancel);
+            border: 2px solid var(--btn-cancel);
+            flex: 0 0 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            padding: 0;
+        }
+        .btn-cancel:hover {
+            background: var(--btn-cancel);
+            color: #fff;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>👨‍🍳 Écran <span>Cuisine</span></h1>
+        <a href="{{ path('app_root') }}" class="btn-back">
+            🏠 <span>Retour au site</span>
+        </a>
+    </div>
+
+    <div class="kanban">
+        <!-- Colonne En attente -->
+        <div class="column">
+            <h2 class="col-waiting">📋 En attente</h2>
+            {% for order in orders %}
+                {% if order.status == 'En attente' %}
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span>#{{ order.id }} - {{ order.createdAt|date('H:i') }}</span>
+                            <span class="order-mode">{{ order.mode }}</span>
+                        </div>
+                        <ul class="order-items">
+                            {% for item in order.items %}
+                                <li>
+                                    <strong>{{ item.quantity }}x {{ item.productName }}</strong>
+                                    {% if item.extras %}
+                                        <small class="item-plus"><b>+</b> {% for ext in item.extras %}{{ ext.name }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+                                    {% endif %}
+                                    {% if item.removed %}
+                                        <small class="item-minus"><b>-</b> Sans {% for rem in item.removed %}{{ rem }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="actions">
+                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'En préparation'}) }}" class="btn btn-prep">Commencer 🍳</a>
+                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'Annulée'}) }}" class="btn btn-cancel" onclick="return confirm('Annuler cette commande ?')" title="Annuler">✖</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Colonne En préparation -->
+        <div class="column">
+            <h2 class="col-prep">🔥 En préparation</h2>
+            {% for order in orders %}
+                {% if order.status == 'En préparation' %}
+                    <div class="order-card card-prep">
+                        <div class="order-header">
+                            <span>#{{ order.id }} - {{ order.createdAt|date('H:i') }}</span>
+                            <span class="order-mode" style="background:var(--btn-prep); color:#fff; border:none;">{{ order.mode }}</span>
+                        </div>
+                        <ul class="order-items">
+                            {% for item in order.items %}
+                                <li>
+                                    <strong>{{ item.quantity }}x {{ item.productName }}</strong>
+                                    {% if item.extras %}
+                                        <small class="item-plus"><b>+</b> {% for ext in item.extras %}{{ ext.name }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+                                    {% endif %}
+                                    {% if item.removed %}
+                                        <small class="item-minus"><b>-</b> Sans {% for rem in item.removed %}{{ rem }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="actions">
+                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'Prête'}) }}" class="btn btn-ready">Commande Prête ✔️</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>

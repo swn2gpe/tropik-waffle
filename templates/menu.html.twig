@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #000000;
+            --text-muted: #545454;
+            --bg-muted: #f3f3f3;
+            --accent-orange: #FB8500;
+            --border-color: #e2e2e2;
+            --btn-bg: #000000;
+            --btn-text: #ffffff;
+            --sidebar-width: 220px;
+        }
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bg-muted: #2a2a2a;
+            --accent-orange: #FB8500;
+            --border-color: #333333;
+            --btn-bg: #ffffff;
+            --btn-text: #000000;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; margin: 0; background: var(--bg-color); color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
+
+        /* ── Header ── */
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 30px; border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; background: var(--bg-color); z-index: 200;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .logo { font-size: 22px; font-weight: 800; text-decoration: none; color: var(--text-main); white-space: nowrap; }
+        .logo span { color: var(--accent-orange); }
+        .header-search { display:flex;align-items:center;background:var(--bg-muted);border-radius:30px;padding:0 16px;gap:8px;flex:1;max-width:420px;margin:0 24px;border:1.5px solid transparent;transition:border-color .3s,background-color .3s; }
+        .header-search:focus-within { border-color:var(--accent-orange); }
+        .header-search .search-icon { font-size:16px;color:var(--text-muted);flex-shrink:0; }
+        .header-search input { background:none;border:none;outline:none;font-family:inherit;font-size:14px;font-weight:500;color:var(--text-main);padding:10px 0;width:100%; }
+        .header-search input::placeholder { color:var(--text-muted); }
+        .header-search .search-clear { background:none;border:none;cursor:pointer;font-size:14px;color:var(--text-muted);padding:0;display:none;flex-shrink:0; }
+        .header-search .search-clear.visible { display:block; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .badge-fidelity { display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#ff9a00,#ff6d00);color:#fff;padding:7px 14px;border-radius:30px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;transition:transform .2s; }
+        .badge-fidelity:hover { transform:scale(1.05); }
+        .notif-btn { position:relative;background:var(--bg-muted);border:none;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .3s; }
+        .notif-btn .notif-dot { position:absolute;top:6px;right:6px;width:9px;height:9px;background:#e03131;border-radius:50%;border:2px solid var(--bg-color);display:none; }
+        .notif-btn .notif-dot.active { display:block; }
+        .notif-panel { position:absolute;top:52px;right:0;width:320px;background:var(--bg-muted);border:1.5px solid var(--border-color);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:300;display:none;overflow:hidden; }
+        .notif-panel.open { display:block; }
+        .notif-header { padding:14px 18px;font-weight:800;font-size:15px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center; }
+        .notif-list { max-height:280px;overflow-y:auto; }
+        .notif-item { padding:12px 18px;border-bottom:1px solid var(--border-color);font-size:13px;line-height:1.4;transition:background-color .2s; }
+        .notif-item:hover { background:var(--bg-color); }
+        .notif-item:last-child { border-bottom:none; }
+        .notif-item .notif-time { color:var(--text-muted);font-size:11px;margin-top:4px; }
+        .notif-empty { padding:30px 18px;text-align:center;color:var(--text-muted);font-size:13px; }
+        .theme-toggle { background: var(--bg-muted); border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.3s; }
+        .header-btn { background: var(--bg-muted); color: var(--text-main); padding: 9px 18px; border-radius: 30px; text-decoration: none; font-weight: 700; font-size: 14px; border: none; cursor: pointer; font-family: inherit; transition: filter 0.2s; white-space: nowrap; }
+        .header-btn:hover { filter: brightness(0.9); }
+        .cart-btn { background: var(--btn-bg); color: var(--btn-text); padding: 9px 18px; border-radius: 30px; text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; transition: background-color 0.3s, color 0.3s; }
+
+        /* ── Page Layout ── */
+        .page-layout {
+            display: flex;
+            height: calc(100vh - 65px);
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar-width);
+            border-right: 1px solid var(--border-color);
+            padding: 24px 14px;
+            position: sticky;
+            top: 65px;
+            height: calc(100vh - 65px);
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: background-color 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        .sidebar-label { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; padding: 12px 12px 6px; }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: 12px;
+            cursor: pointer; font-size: 14px; font-weight: 600;
+            color: var(--text-muted); transition: all 0.15s;
+        }
+        .sidebar-item:hover { background: var(--bg-muted); color: var(--text-main); }
+        .sidebar-item.active { background: var(--accent-orange); color: #fff; }
+        .sidebar-item .icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+        .sidebar-divider { height: 1px; background: var(--border-color); margin: 8px 0; }
+
+        /* ── Main content ── */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px 100px 40px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-width: 0;
+            height: 100%;
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { padding: 20px 18px; }
+        }
+
+
+
+        /* ── Welcome Banner ── */
+        .welcome-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 32px;
+            padding: 24px 28px;
+            background: linear-gradient(135deg, var(--accent-orange), #e07400);
+            border-radius: 20px;
+            color: #fff;
+            flex-wrap: wrap;
+        }
+        .welcome-left h2 { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+        .welcome-left p { font-size: 13px; margin: 0; opacity: .85; }
+        .welcome-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .welcome-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(4px);
+            padding: 8px 16px; border-radius: 50px;
+            font-size: 13px; font-weight: 700;
+        }
+        .welcome-badge .pts { font-size: 18px; font-weight: 800; }
+        .welcome-progress {
+            display: flex; flex-direction: column; gap: 4px;
+            font-size: 12px; min-width: 140px;
+        }
+        .welcome-progress-bar {
+            height: 6px; background: rgba(255,255,255,0.25); border-radius: 10px; overflow: hidden;
+        }
+        .welcome-progress-bar-fill {
+            height: 100%; background: #fff; border-radius: 10px; transition: width .4s;
+        }
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 50px;
+            font-size: 13px; font-weight: 700;
+            background: var(--bg-muted); border: 1.5px solid var(--border-color);
+        }
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            display: inline-block;
+        }
+        .status-dot.open { background: #22a722; animation: pulse 2s infinite; }
+        .status-dot.closed { background: #e03131; }
+
+        /* ── Offres Flash ── */
+        .flash-section { margin-bottom: 48px; }
+        .flash-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+        }
+        .flash-title {
+            font-size: 22px; font-weight: 800; margin: 0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .flash-badge {
+            background: #e03131; color: #fff; font-size: 11px; font-weight: 800;
+            padding: 3px 10px; border-radius: 50px; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:0.6;} }
+        .carousel-nav { display: flex; gap: 10px; }
+        .carousel-btn {
+            background: var(--bg-muted); border: 1.5px solid var(--border-color);
+            color: var(--text-color); border-radius: 50%;
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; font-size: 16px;
+        }
+        .carousel-btn:hover { background: var(--accent-orange); color: #fff; border-color: var(--accent-orange); }
+        .tickets-row {
+            display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px;
+            scroll-behavior: smooth; scroll-snap-type: x mandatory;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .tickets-row::-webkit-scrollbar { display: none; }
+        .ticket {
+            flex-shrink: 0; scroll-snap-align: start;
+            min-width: 260px; max-width: 300px;
+            background: var(--bg-muted); border-radius: 18px; padding: 20px 22px;
+            position: relative; display: flex; align-items: flex-start; gap: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1.5px solid var(--border-color); overflow: hidden;
+        }
+        .ticket::before, .ticket::after {
+            content: ''; position: absolute; width: 20px; height: 20px;
+            background: var(--bg-color); border-radius: 50%;
+            top: 50%; transform: translateY(-50%);
+        }
+        .ticket::before { left: -10px; }
+        .ticket::after  { right: -10px; }
+        .ticket:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.10); }
+        .ticket-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-orange); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .ticket-icon.green  { background: #22a722; }
+        .ticket-icon.blue   { background: #2980e4; }
+        .ticket-icon.purple { background: #7c3aed; }
+        .ticket-body { flex: 1; min-width: 0; }
+        .ticket-title { font-size: 15px; font-weight: 800; margin: 0 0 5px 0; line-height: 1.25; }
+        .ticket-sub   { font-size: 12px; color: var(--text-muted); margin: 0 0 10px 0; line-height: 1.4; }
+        .ticket-code  {
+            display: inline-block; background: var(--bg-color);
+            border: 1.5px dashed var(--border-color); border-radius: 8px;
+            padding: 4px 10px; font-size: 12px; font-weight: 800;
+            letter-spacing: 1px; color: var(--accent-orange);
+        }
+        .ticket-badge { position: absolute; top: 12px; right: 14px; background: var(--accent-orange); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 50px; }
+        .ticket-badge.green  { background: #22a722; }
+        .ticket-badge.blue   { background: #2980e4; }
+        .ticket-badge.purple { background: #7c3aed; }
+
+        /* ── Menu Sections ── */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { font-size: 24px; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .menu-section { margin-bottom: 50px; }
+
+        .card { cursor: pointer; text-decoration: none; color: inherit; display: block; position: relative; }
+        .card-img { width: 100%; aspect-ratio: 4/3; border-radius: 15px; object-fit: cover; object-position: center; margin-bottom: 12px; }
+        .fav-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.45); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; transition: transform 0.2s, background 0.2s; line-height: 1; }
+        .fav-btn:hover { transform: scale(1.15); background: rgba(0,0,0,0.6); }
+        .fav-btn.active { background: rgba(220,38,38,0.85); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+        .card-title { font-size: 17px; font-weight: 700; margin: 0; }
+        .card-rating { background: var(--bg-muted); padding: 4px 8px; border-radius: 50px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+        .card-info { color: var(--text-muted); font-size: 13px; margin: 0 0 4px 0; }
+        .card-badge { display: inline-block; background: var(--accent-orange); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 50px; margin-bottom: 8px; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .add-btn { background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 50px; padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
+        .add-btn:hover { opacity: 0.8; }
+        .add-btn.added { background: #22a722; color: #fff; }
+
+        /* ── Section visible/cachée ── */
+        .content-section { display: none; }
+        .content-section.visible { display: block; }
+
+        /* ── Placeholder coming-soon ── */
+        .coming-soon {
+            text-align: center; padding: 80px 20px;
+            color: var(--text-muted);
+        }
+        .coming-soon .cs-icon { font-size: 64px; margin-bottom: 16px; }
+        .coming-soon h3 { font-size: 22px; margin: 0 0 10px; color: var(--text-main); }
+        .coming-soon p { font-size: 15px; }
+
+        @keyframes morph { 0%,100%{border-radius:40% 60% 70% 30%/40% 50% 60% 50%;}34%{border-radius:70% 30% 50% 50%/30% 30% 70% 70%;}67%{border-radius:100% 60% 60% 100%/100% 100% 60% 60%;} }
+        @keyframes float { 0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);} }
+
+        /* ?? Modal personnalisation ?? */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            z-index: 1000; display: none; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--bg-color); border-radius: 24px; width: 100%;
+            max-width: 540px; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            animation: slideUp .25s ease;
+        }
+        @keyframes slideUp { from{transform:translateY(30px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+        .modal-header { display: flex; gap: 16px; padding: 24px; border-bottom: 1px solid var(--border-color); }
+        .modal-img { width: 80px; height: 80px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
+        .modal-info { flex: 1; }
+        .modal-name { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+        .modal-price { font-size: 16px; font-weight: 600; color: var(--accent-orange); margin: 0 0 4px; }
+        .modal-desc { font-size: 13px; color: var(--text-muted); margin: 0; }
+        .modal-close { background: var(--bg-muted); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; }
+        .modal-body { padding: 20px 24px 30px 24px; }
+        .modal-section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 0 0 12px; }
+        .extras-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        .extra-item {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--bg-muted); border-radius: 12px; padding: 12px 16px;
+            cursor: pointer; transition: background-color .15s;
+            border: 2px solid transparent;
+        }
+        .extra-item:hover { background: var(--border-color); }
+        .extra-item.selected { border-color: var(--accent-orange); background: rgba(251,133,0,.08); }
+        .extra-item input[type=checkbox] { display: none; }
+        .extra-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+        .extra-label { flex: 1; font-size: 14px; font-weight: 600; }
+        .extra-price { font-size: 13px; font-weight: 700; color: var(--accent-orange); }
+        .remove-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .remove-tag {
+            background: var(--bg-muted); border: 2px solid transparent;
+            border-radius: 50px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all .15s;
+        }
+        .remove-tag:hover { border-color: #e03131; color: #e03131; }
+        .remove-tag.selected { background: #fff0f0; border-color: #e03131; color: #e03131; }
+        .qty-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+        .qty-control { display: flex; align-items: center; gap: 16px; }
+        .modal-qty-btn { background: var(--bg-muted); border: 1.5px solid var(--border-color); border-radius: 50%; width: 38px; height: 38px; font-size: 20px; font-weight: 700; cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center; }
+        .modal-qty-val { font-size: 18px; font-weight: 800; min-width: 28px; text-align: center; }
+        .modal-total { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+        .modal-total span { color: var(--accent-orange); }
+        .modal-add-btn {
+            display: block; width: 100%; padding: 15px; text-align: center;
+            background: var(--accent-orange); color: #fff; border: none;
+            border-radius: 50px; font-size: 16px; font-weight: 800;
+            cursor: pointer; font-family: inherit; transition: opacity .2s;
+        }
+        .modal-add-btn:hover { opacity: .88; }
+
+        /* ── Waffle Loader ── */
+        #page-loader {
+            position: fixed; inset: 0; background: var(--bg-color); z-index: 99999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease-out;
+            color: var(--text-main);
+        }
+        .waffle-loader { position: relative; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        
+        .waffle-wrapper { position: relative; width: 110px; height: 110px; }
+        .waffle {
+            width: 100%; height: 100%;
+            background: #f4b860;
+            border-radius: 15px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            padding: 12px;
+            box-shadow: 4px 4px 0px #c2883a;
+            transform: scale(0) rotate(-10deg);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .waffle.animate-pop { transform: scale(1) rotate(0deg); opacity: 1; }
+        
+        .waffle-hole {
+            background: #da9840;
+            border-radius: 4px;
+            box-shadow: inset 2px 2px 0px #b8792c;
+        }
+
+        .butter {
+            position: absolute; top: -40px; left: 50%; width: 28px; height: 28px;
+            background: #fffbe0; border-radius: 3px;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+            transform: translateX(-50%) rotate(15deg);
+            opacity: 0; z-index: 3;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .butter.animate-drop { top: 25px; opacity: 1; transform: translateX(-50%) rotate(-5deg); }
+        .butter.animate-melt { top: 32px; width: 38px; height: 16px; border-radius: 6px; transform: translateX(-50%) rotate(0deg); background: #ffeaa7; }
+
+        .syrup {
+            position: absolute; top: -10px; left: 15px; right: 15px; height: 0;
+            background: #d97706; /* Miel / sirop d'érable */
+            border-radius: 15px 15px 25px 25px;
+            z-index: 2; opacity: 0;
+            transition: height 0.8s ease-in-out, opacity 0.3s;
+        }
+        .syrup.animate-pour { height: 60px; opacity: 0.9; }
+
+        .drip {
+            position: absolute; bottom: 0; width: 12px; height: 0;
+            background: inherit; border-radius: 10px;
+            transition: height 0.8s ease-in;
+        }
+        .drip-1 { left: 15%; }
+        .drip-2 { left: 45%; }
+        .drip-3 { right: 15%; }
+        
+        .syrup.animate-pour .drip-1 { height: 25px; bottom: -20px; transition-delay: 0.4s; }
+        .syrup.animate-pour .drip-2 { height: 45px; bottom: -35px; transition-delay: 0.2s; }
+        .syrup.animate-pour .drip-3 { height: 15px; bottom: -10px; transition-delay: 0.6s; }
+
+        .loader-text {
+            margin-top: 30px; font-family: 'Manrope', sans-serif; font-size: 1.2rem; font-weight: 800;
+            letter-spacing: 4px; color: var(--accent-orange);
+            animation: pulse-text 1.5s infinite;
+        }
+        @keyframes pulse-text { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+</style>
+</head>
+<body style="overflow: hidden;">
+
+    <!-- Loader -->
+    <div id="page-loader">
+        <div class="waffle-loader" id="waffle-container">
+            <div class="waffle-wrapper">
+                <div class="waffle" id="waffle">
+                    <!-- 9 trous pour la gaufre -->
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                </div>
+                <div class="syrup" id="syrup">
+                    <div class="drip drip-1"></div>
+                    <div class="drip drip-2"></div>
+                    <div class="drip drip-3"></div>
+                </div>
+            </div>
+        </div>
+        <div class="loader-text">PRÉPARATION...</div>
+    </div>
+
+    <header>
+        <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
+        <div class="header-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="header-search-input" placeholder="Rechercher un plat, une boisson…" autocomplete="off">
+            <button class="search-clear" id="search-clear" aria-label="Effacer">✕</button>
+        </div>
+        <div class="header-right">
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="badge-fidelity">🔥 {{ app.user.fidelityPoints ?? 0 }} pts</a>
+            {% endif %}
+            <div style="position:relative">
+                <button class="notif-btn" id="notif-toggle" aria-label="Notifications">🔔<span class="notif-dot" id="notif-dot"></span></button>
+                <div class="notif-panel" id="notif-panel">
+                    <div class="notif-header"><span>Notifications</span><button onclick="clearNotifs()" style="background:none;border:none;color:var(--accent-orange);font-size:12px;font-weight:700;cursor:pointer;">Tout effacer</button></div>
+                    <div class="notif-list" id="notif-list">
+                        <div class="notif-empty">🌟 Aucune notification</div>
+                    </div>
+                </div>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">🌙</button>
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="header-btn">👤 {{ app.user.firstName ?? app.user.email }}</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="header-btn">🔑 Connexion</a>
+            {% endif %}
+            <a href="{{ path('app_panier') }}" class="cart-btn" id="cart-link">🛒 <span id="cart-count">0</span></a>
+        </div>
+    </header>
+
+    <div class="page-layout">
+
+        {# ─── Sidebar ─── #}
+        <aside class="sidebar">
+            <span class="sidebar-label">Navigation</span>
+            <div class="sidebar-item active" data-section="accueil">
+                <span class="icon">🏠</span> Accueil
+            </div>
+            <div class="sidebar-item" data-section="offres">
+                <span class="icon">⚡</span> Offres
+            </div>
+            <div class="sidebar-divider"></div>
+            <span class="sidebar-label">Carte</span>
+            <div class="sidebar-item" data-section="menus">
+                <span class="icon">🥙</span> Menus
+            </div>
+            <div class="sidebar-item" data-section="salee">
+                <span class="icon">🫓</span> Gaufres Salées
+            </div>
+            <div class="sidebar-item" data-section="boissons">
+                <span class="icon">🥤</span> Boissons
+            </div>
+            <div class="sidebar-item" data-section="desserts">
+                <span class="icon">🧇</span> Sucrés & Desserts
+            </div>
+            <div class="sidebar-divider"></div>
+            <span class="sidebar-label">Spécial</span>
+            <div class="sidebar-item" data-section="colabo">
+                <span class="icon">🤝</span> Menus Colabo
+            </div>
+        </aside>
+
+        {# ─── Contenu principal ─── #}
+        <main class="main-content">
+
+            {# ── Section Accueil ── #}
+              <div class="content-section visible" id="section-accueil">
+
+                  {# Welcome Banner #}
+                  <div class="welcome-banner">
+                      <div class="welcome-left">
+                          <h2>{% if app.user %}Bonjour {{ app.user.firstName ?? app.user.email }} ! 👋{% else %}Bienvenue ! 👋{% endif %}</h2>
+                          <p>Qu'est-ce qui vous ferait plaisir aujourd'hui ?</p>
+                      </div>
+                      <div class="welcome-right">
+                          {% if app.user %}
+                              {% set pts = app.user.fidelityPoints %}
+                              {% set nextTier = ((pts / 100)|round(0, 'ceil')) * 100 %}
+                              {% if nextTier <= pts %}{% set nextTier = pts + 100 %}{% endif %}
+                              {% set progress = ((pts % 100) / 100 * 100)|round %}
+                              <div class="welcome-badge">
+                                  💎 <span class="pts">{{ pts }}</span> points
+                              </div>
+                              <div class="welcome-progress">
+                                  <span>Encore {{ nextTier - pts }} pts → {{ ((nextTier / 100)|round(0, 'floor'))|number_format(0) }}€ de réduc</span>
+                                  <div class="welcome-progress-bar">
+                                      <div class="welcome-progress-bar-fill" style="width:{{ progress }}%"></div>
+                                  </div>
+                              </div>
+                          {% endif %}
+                          <div class="status-badge" id="resto-status"></div>
+                      </div>
+                  </div>
+
+                  {# Offres Flash #}
+                  
+
+                  <div class="section-header" style="margin-top: 40px;"><h2>🔥 Nos préférés du moment</h2></div>
+                  <div class="grid" style="margin-bottom: 40px;">
+                      {# 3 Gaufres Salées #}
+                      {% for item in saleeItems|slice(0, 3) %}
+                      <div class="card" data-category="salee">
+                          <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                          <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                          <div class="card-header">
+                              <h3 class="card-title">{{ item.name }}</h3>
+                              <div class="card-rating">⭐ {{ item.rating }}</div>
+                          </div>
+                          <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                          <p class="card-info">{{ item.delivery }} &bull; {{ item.time }}</p>
+                          <div class="card-footer">
+                              <div class="card-price">{{ item.price }}</div>
+                                <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', 'salee')">&#x1F6D2; Personnaliser</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                      {# 3 Desserts #}
+                      {% for item in dessertItems|slice(0, 3) %}
+                      <div class="card" data-category="desserts">
+                          <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                          <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                          <div class="card-header">
+                              <h3 class="card-title">{{ item.name }}</h3>
+                              <div class="card-rating">⭐ {{ item.rating }}</div>
+                          </div>
+                          <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                          <p class="card-info">{{ item.delivery }} &bull; {{ item.time }}</p>
+                          <div class="card-footer">
+                              <div class="card-price">{{ item.price }}</div>
+                              {% set dessertCat = 'Milkshake' in item.name ? 'milkshakes' : 'gaufres_sucrees' %}
+                              <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ dessertCat|e('js') }}')">&#x1F6D2; Personnaliser</button>
+                          </div>
+                      </div>
+                      {% endfor %}
+
+                      {# 3 Boissons #}
+                      {% for item in boissonsItems|slice(0, 3) %}
+                      <div class="card" data-category="boissons">
+                          <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                          <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                          <div class="card-header">
+                              <h3 class="card-title">{{ item.name }}</h3>
+                              <div class="card-rating">⭐ {{ item.rating }}</div>
+                          </div>
+                          <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                          <p class="card-info">{{ item.delivery }} &bull; {{ item.time }}</p>
+                          <div class="card-footer">
+                              <div class="card-price">{{ item.price }}</div>
+                              {% set drinkCat = item.name starts with 'Café' or item.name starts with 'Cappuccino' or item.name starts with 'Latte' or item.name matches '/(Thé|Tea)/i' or item.name starts with 'Chocolat' or item.name starts with 'Flat' or item.name starts with 'Mocha' or item.name starts with 'Viennois' or item.name starts with 'Infusion' or item.name starts with 'L\'Ordinaire' ? 'boissons' : 'boissons_industrielles' %}
+                              <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ drinkCat|e('js') }}')">&#x1F6D2; {{ drinkCat == 'boissons_industrielles' ? 'Ajouter' : 'Personnaliser' }}</button>
+                          </div>
+                      </div>
+                      {% endfor %}
+                  </div>
+              </div>
+
+              {# ── Section Offres ── #}
+            <div class="content-section" id="section-offres">
+                
+                
+                <!-- NOUVELLES SOUS-SECTIONS D'OFFRES -->
+                  <div class="offers-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px; margin-bottom: 40px;">
+                      {% for offer in offersItems %}
+                          {% set tBg = 'linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%)' %}
+                          {% set tTitle = '#424242' %}
+                          {% set tText = '#616161' %}
+                          {% set tPrice = '#212121' %}
+                          {% set tOld = '#757575' %}
+                          {% set tBtnBg = '#424242' %}
+                          {% set tBtnText = 'white' %}
+
+                          {% if offer.theme == 'orange' %}
+                              {% set tBg = 'linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%)' %}
+                              {% set tTitle = '#d84315' %}
+                              {% set tText = '#6d4c41' %}
+                              {% set tPrice = '#bf360c' %}
+                              {% set tOld = '#8d6e63' %}
+                              {% set tBtnBg = 'white' %}
+                              {% set tBtnText = 'black' %}
+                          {% elseif offer.theme == 'green' %}
+                              {% set tBg = 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)' %}
+                              {% set tTitle = '#2e7d32' %}
+                              {% set tText = '#424242' %}
+                              {% set tPrice = '#1b5e20' %}
+                              {% set tOld = '#757575' %}
+                              {% set tBtnBg = '#2e7d32' %}
+                              {% set tBtnText = 'white' %}
+                          {% elseif offer.theme == 'pink' %}
+                              {% set tBg = 'linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)' %}
+                              {% set tTitle = '#c2185b' %}
+                              {% set tText = '#4a148c' %}
+                              {% set tPrice = '#880e4f' %}
+                              {% set tOld = '#6a1b9a' %}
+                              {% set tBtnBg = '#c2185b' %}
+                              {% set tBtnText = 'white' %}
+                          {% endif %}
+
+                          <div class="offer-card" style="background: {{ tBg }}; border-radius: 16px; padding: 24px; position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                              <div style="position: absolute; top: -20px; right: -20px; font-size: 100px; opacity: 0.1; line-height: 1;">{{ offer.icon }}</div>
+                              <h3 style="font-size: 20px; font-weight: 800; color: {{ tTitle }}; margin-bottom: 8px;">{{ offer.title }}</h3>
+                              <p style="color: {{ tText }}; font-weight: 500; margin-bottom: 16px;">{{ offer.description }}</p>
+                              <div style="font-size: 24px; font-weight: 800; color: {{ tPrice }}; margin-bottom: 16px;">{{ offer.priceDisplay }}
+                                  {% if offer.subDisplay %}
+                                  <span style="font-size: 14px; text-decoration: {% if '€' in offer.subDisplay %}line-through{% else %}none{% endif %}; color: {{ tOld }}; font-weight: 500;">{{ offer.subDisplay }}</span>
+                                  {% endif %}
+                              </div>
+                              {% if 'panier' in offer.buttonText|lower %}
+                                  <button class="add-btn" style="width: 100%; border-radius: 8px; background-color: {{ tBtnBg }}; color: {{ tBtnText }}; border: none;"
+                                      onclick="addOfferToCart('{{ offer.title|e('js') }}', {{ offer.priceDisplay|replace({' €': '', ',': '.'}) }}, this)">
+                                      {{ offer.buttonText }}
+                                  </button>
+                              {% elseif 'dessert' in offer.buttonText|lower %}
+                                  <button class="add-btn" style="width: 100%; border-radius: 8px; background-color: {{ tBtnBg }}; color: {{ tBtnText }}; border: none;"
+                                      onclick="navigateToSection('desserts')">
+                                      {{ offer.buttonText }}
+                                  </button>
+                              {% elseif 'profiter' in offer.buttonText|lower %}
+                                  <button class="add-btn" style="width: 100%; border-radius: 8px; background-color: {{ tBtnBg }}; color: {{ tBtnText }}; border: {% if offer.theme == 'orange' %}1px solid #e0e0e0{% else %}none{% endif %};"
+                                      onclick="navigateToSection('menus')">
+                                      {{ offer.buttonText }}
+                                  </button>
+                              {% else %}
+                                  <button class="add-btn" style="width: 100%; border-radius: 8px; background-color: {{ tBtnBg }}; color: {{ tBtnText }}; border: {% if offer.theme == 'orange' %}1px solid #e0e0e0{% else %}none{% endif %};">{{ offer.buttonText }}</button>
+                              {% endif %}
+                          </div>
+                      {% endfor %}
+                  </div>
+              </div>
+
+            {# ── Section Menus ── #}
+            <div class="content-section" id="section-menus">
+                <div class="section-header"><h2>{{ sectionMenusTitle }}</h2></div>
+                <div class="grid">
+                    {% for item in menusItems %}
+                    <div class="card" data-category="menus">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <span class="card-badge">{{ item.badge }}</span>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', 'menus')">&#x1F6D2; Personnaliser</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ── Section Gaufres Sandwich Salées ── #}
+            <div class="content-section" id="section-salee">
+                <div class="section-header"><h2>🫓 {{ sectionSaleeTitle }}</h2></div>
+                <div class="grid">
+                    {% for item in saleeItems %}
+                    <div class="card">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', 'salee')">&#x1F6D2; Personnaliser</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="section-header" style="margin-top:40px;"><h2>🍯 {{ sectionMixteTitle }}</h2></div>
+                <div class="grid">
+                    {% for item in mixteItems %}
+                    <div class="card">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', 'sucree_salee')">&#x1F6D2; Personnaliser</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ── Section Boissons ── #}
+            <div class="content-section" id="section-boissons">
+                <div class="section-header"><h2>{{ sectionBoissonsTitle }}</h2></div>
+                <div class="grid">
+                    {% for item in boissonsItems %}
+                    <div class="card">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            {% set drinkCat = item.name starts with 'Café' or item.name starts with 'Cappuccino' or item.name starts with 'Latte' or item.name matches '/(Thé|Tea)/i' or item.name starts with 'Chocolat' or item.name starts with 'Flat' or item.name starts with 'Mocha' or item.name starts with 'Viennois' or item.name starts with 'Infusion' or item.name starts with 'L\'Ordinaire' ? 'boissons' : 'boissons_industrielles' %}
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ drinkCat|e('js') }}')">&#x1F6D2; {{ drinkCat == 'boissons_industrielles' ? 'Ajouter' : 'Personnaliser' }}</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ── Section Sucrés & Desserts ── #}
+            <div class="content-section" id="section-desserts">
+                <div class="section-header"><h2>🧇 {{ sectionDessertTitle }}</h2></div>
+                <div class="grid">
+                    {% for item in dessertItems %}
+                    <div class="card">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            {% set dessertCat = 'Milkshake' in item.name ? 'milkshakes' : 'gaufres_sucrees' %}
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ dessertCat|e('js') }}')">&#x1F6D2; Personnaliser</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ── Section Menus Colabo ── #}
+            <div class="content-section" id="section-colabo">
+                <div class="coming-soon">
+                    <div class="cs-icon">🤝</div>
+                    <h3>Menus Colabo</h3>
+                    <p>Des menus en collaboration avec des créateurs et artistes locaux.<br>Bientôt disponible !</p>
+                </div>
+            </div>
+
+            {# ── Section Avantages ── #}
+            
+
+        
+
+</main>
+    </div>
+
+    <script>
+        // --- Thème ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); themeToggle.textContent = '☀️'; }
+        themeToggle.addEventListener('click', () => {
+            const t = document.documentElement.getAttribute('data-theme');
+            if (t === 'dark') { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); themeToggle.textContent = '🌙'; }
+            else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); themeToggle.textContent = '☀️'; }
+        });
+
+        // --- Sidebar navigation ---
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const allSections = document.querySelectorAll('.content-section');
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                sidebarItems.forEach(s => s.classList.remove('active'));
+                item.classList.add('active');
+                const target = item.dataset.section;
+                allSections.forEach(section => {
+                    section.classList.toggle('visible', section.id === 'section-' + target);
+                });
+            });
+        });
+
+        // --- Mode (Sur Place / Emporter) ---
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const savedMode = localStorage.getItem('orderMode') || 'emporter';
+        modeBtns.forEach(btn => {
+            if (btn.dataset.mode === savedMode) btn.classList.add('active');
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                localStorage.setItem('orderMode', btn.dataset.mode);
+            });
+        });
+
+        // --- Statut du restaurant ---
+        (function() {
+            const badge = document.getElementById('resto-status');
+            if (!badge) return;
+            const now = new Date();
+            const h = now.getHours(), m = now.getMinutes();
+            const t = h * 60 + m;
+            // Horaires : 11h00 – 22h00
+            const open = 11 * 60, close = 22 * 60;
+            if (t >= open && t < close) {
+                const closeH = Math.floor(close / 60);
+                badge.innerHTML = '<span class="status-dot open"></span> Ouvert · ferme à ' + closeH + 'h';
+                badge.style.color = '#22a722';
+            } else {
+                const openH = Math.floor(open / 60);
+                badge.innerHTML = '<span class="status-dot closed"></span> Fermé · ouvre à ' + openH + 'h';
+                badge.style.color = '#e03131';
+            }
+        })();
+
+        // --- Panier localStorage ---
+        function getCart() { return JSON.parse(localStorage.getItem('waffle_cart') || '[]'); }
+        function saveCart(cart) { localStorage.setItem('waffle_cart', JSON.stringify(cart)); updateCartCount(); }
+
+        // --- Navigation vers une section ---
+        function navigateToSection(sectionKey) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('visible'));
+            const target = document.getElementById('section-' + sectionKey);
+            if (target) target.classList.add('visible');
+            document.querySelectorAll('.sidebar-item').forEach(si => {
+                si.classList.toggle('active', si.dataset.section === sectionKey);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Ajouter une offre au panier ---
+        function addOfferToCart(name, price, btn) {
+            const cart = getCart();
+            const ex = cart.find(i => i.name === name);
+            if (ex) { ex.qty++; } else { cart.push({ name, image: '', price, qty: 1 }); }
+            saveCart(cart);
+            const orig = btn.textContent;
+            btn.textContent = '✓ Ajouté !'; btn.style.opacity = '0.7';
+            setTimeout(() => { btn.textContent = orig; btn.style.opacity = '1'; }, 1500);
+        }
+        function updateCartCount() {
+            const total = getCart().reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cart-count').textContent = total;
+        }
+        function addToCart(name, image, price, btn) {
+            const cart = getCart();
+            const ex = cart.find(i => i.name === name);
+            if (ex) { ex.qty++; } else { cart.push({ name, image, price, qty: 1 }); }
+            saveCart(cart);
+            if (typeof addNotif === 'function') addNotif('🛒 ' + name + ' ajouté au panier');
+            btn.textContent = '✓ Ajouté'; btn.classList.add('added');
+            setTimeout(() => { btn.textContent = '+ Ajouter'; btn.classList.remove('added'); }, 1500);
+        }
+        updateCartCount();
+
+        /* ── Recherche header ── */
+        (function initSearch() {
+            const input = document.getElementById('header-search-input');
+            const clearBtn = document.getElementById('search-clear');
+            if (!input) return;
+
+            input.addEventListener('input', function() {
+                const q = this.value.trim().toLowerCase();
+                clearBtn.classList.toggle('visible', q.length > 0);
+
+                document.querySelectorAll('.grid .card').forEach(card => {
+                    const title = (card.querySelector('.card-title') || {}).textContent || '';
+                    const desc  = (card.querySelector('.card-info') || {}).textContent || '';
+                    const match = !q || title.toLowerCase().includes(q) || desc.toLowerCase().includes(q);
+                    card.style.display = match ? '' : 'none';
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                clearBtn.classList.remove('visible');
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            });
+        })();
+
+        /* ── Notifications ── */
+        (function initNotifs() {
+            const toggle = document.getElementById('notif-toggle');
+            const panel  = document.getElementById('notif-panel');
+            const dot    = document.getElementById('notif-dot');
+            const list   = document.getElementById('notif-list');
+            if (!toggle || !panel) return;
+
+            function getNotifs() {
+                try { return JSON.parse(localStorage.getItem('waffle_notifs')) || []; } catch(e) { return []; }
+            }
+            function saveNotifs(n) { localStorage.setItem('waffle_notifs', JSON.stringify(n)); }
+
+            function render() {
+                const notifs = getNotifs();
+                if (!notifs.length) {
+                    list.innerHTML = '<div class="notif-empty">🌟 Aucune notification</div>';
+                    dot.classList.remove('active');
+                    return;
+                }
+                dot.classList.add('active');
+                list.innerHTML = notifs.map(n =>
+                    '<div class="notif-item"><div>' + n.text + '</div><div class="notif-time">' + n.time + '</div></div>'
+                ).join('');
+            }
+
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                panel.classList.toggle('open');
+            });
+            document.addEventListener('click', (e) => {
+                if (!panel.contains(e.target) && e.target !== toggle) panel.classList.remove('open');
+            });
+
+            window.clearNotifs = function() {
+                saveNotifs([]);
+                render();
+            };
+            window.addNotif = function(text) {
+                const notifs = getNotifs();
+                const now = new Date();
+                notifs.unshift({ text, time: now.toLocaleString('fr-FR', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'short' }) });
+                if (notifs.length > 20) notifs.length = 20;
+                saveNotifs(notifs);
+                render();
+            };
+
+            render();
+        })();
+
+        /* ── Polling statut commandes → notifications ── */
+        {% if app.user %}
+        (function pollOrderStatus() {
+            let known = {};
+            try { known = JSON.parse(localStorage.getItem('waffle_order_status')) || {}; } catch(e) {}
+
+            function check() {
+                fetch('/api/commandes/status')
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data || !data.orders) return;
+                        data.orders.forEach(o => {
+                            const prev = known[o.id];
+                            if (prev && prev !== o.status) {
+                                const msgs = {
+                                    'En préparation': '👨‍🍳 Commande #' + o.id + ' est en préparation !',
+                                    'Prête':          '✅ Commande #' + o.id + ' est prête !',
+                                };
+                                if (msgs[o.status] && typeof addNotif === 'function') {
+                                    addNotif(msgs[o.status]);
+                                }
+                            }
+                            known[o.id] = o.status;
+                        });
+                        localStorage.setItem('waffle_order_status', JSON.stringify(known));
+                    })
+                    .catch(() => {});
+            }
+
+            check();
+            setInterval(check, 15000);
+        })();
+        {% endif %}
+
+        /* ── Favoris ── */
+        function getFavs() {
+            try { return JSON.parse(localStorage.getItem('waffle_favorites')) || []; }
+            catch(e) { return []; }
+        }
+        function saveFavs(f) { localStorage.setItem('waffle_favorites', JSON.stringify(f)); }
+        function toggleFav(name, image, price, btn) {
+            let favs = getFavs();
+            const idx = favs.findIndex(f => f.name === name);
+            if (idx > -1) { favs.splice(idx, 1); btn.textContent = '🤍'; }
+            else { favs.push({ name, image, price }); btn.textContent = '❤️'; }
+            saveFavs(favs);
+        }
+        (function initFavButtons() {
+            const favs = getFavs();
+            document.querySelectorAll('.fav-btn').forEach(btn => {
+                const onclick = btn.getAttribute('onclick') || '';
+                const m = onclick.match(/toggleFav\('([^']+)'/);
+                if (m && favs.some(f => f.name === m[1])) btn.textContent = '❤️';
+            });
+        })();
+
+        // --- Carrousel auto-scroll ---
+        function setupCarousel(id) {
+            const c = document.getElementById(id);
+            if (!c) return;
+            const amount = 316;
+            let interval = setInterval(() => {
+                if (c.scrollLeft + c.clientWidth >= c.scrollWidth - 10) { c.scrollTo({left:0,behavior:'smooth'}); }
+                else { c.scrollBy({left:amount,behavior:'smooth'}); }
+            }, 3000);
+            c.closest('.flash-section')?.addEventListener('mouseenter', () => clearInterval(interval));
+            c.closest('.flash-section')?.addEventListener('mouseleave', () => {
+                interval = setInterval(() => {
+                    if (c.scrollLeft + c.clientWidth >= c.scrollWidth - 10) { c.scrollTo({left:0,behavior:'smooth'}); }
+                    else { c.scrollBy({left:amount,behavior:'smooth'}); }
+                }, 3000);
+            });
+            return amount;
+        }
+        setupCarousel('ticketsCarousel');
+        setupCarousel('ticketsCarousel2');
+
+        window.slideCarousel  = d => { const c = document.getElementById('ticketsCarousel');  c?.scrollBy({left:d*316,behavior:'smooth'}); };
+        window.slideCarousel2 = d => { const c = document.getElementById('ticketsCarousel2'); c?.scrollBy({left:d*316,behavior:'smooth'}); };
+
+        // ── Modal de personnalisation ──────────────────────────────────────────
+        const EXTRAS_BY_CATEGORY = {
+            default: [
+                { icon:'🥚', name:'Oeuf',              price:0.50 },
+                { icon:'🧀', name:'Fromage',            price:0.80 },
+                { icon:'🥑', name:'Avocat',             price:1.20 },
+                { icon:'🥓', name:'Lardons',            price:1.00 },
+                { icon:'🌶️', name:'Piment',              price:0.30 },
+                { icon:'🍅', name:'Tomate',              price:0.30 },
+            ],
+            salee: [
+                { icon:'🥚', name:'Oeuf miroir',        price:1.00 },
+                { icon:'🧀', name:'Extra Fromage',      price:1.50 },
+                { icon:'🥑', name:'Avocat',             price:1.20 },
+                { icon:'🥓', name:'Bacon croustillant', price:1.50 },
+                { icon:'🌶️', name:'Piment doux',        price:0.30 },
+            ],
+            sucree_salee: [
+                { icon:'🍯', name:'Extra Miel',         price:0.80 },
+                { icon:'🧀', name:'Extra Fromage',      price:1.50 },
+                { icon:'🥓', name:'Bacon croustillant', price:1.50 },
+                { icon:'🥚', name:'Oeuf miroir',        price:1.00 },
+            ],
+            menus: [
+                { icon:'🥤', name:'Grande Boisson',     price:1.50 },
+                { icon:'🍟', name:'Extra Frites',       price:2.00 },
+                { icon:'🧁', name:'Mini Dessert',       price:2.50 },
+            ],
+            boissons_industrielles: [],
+            boissons: [
+                { icon:'🧊', name:'Glaçons extra',      price:0.00 },
+                { icon:'🍬', name:'Sirop de canne',     price:0.50 },
+                { icon:'🥛', name:'Lait d\'avoine',     price:0.50 },
+                { icon:'☕', name:'Double shot',         price:0.80 },
+                { icon:'🍦', name:'Chantilly',           price:0.50 },
+            ],
+            milkshakes: [
+                { icon:'🍦', name:'Chantilly extra',    price:0.50 },
+                { icon:'🍫', name:'Sauce chocolat',     price:0.50 },
+                { icon:'🍓', name:'Coulis fraises',     price:0.70 },
+                { icon:'🍪', name:'Topping cookies',    price:0.80 },
+                { icon:'🥜', name:'P⭐te noisette',      price:0.80 },
+            ],
+            gaufres_sucrees: [
+                { icon:'🍨', name:'Boule de glace',     price:1.50 },
+                { icon:'🍫', name:'Sauce chocolat',     price:0.50 },
+                { icon:'🍓', name:'Coulis fraises',     price:0.70 },
+                { icon:'🍌', name:'Banane',             price:0.50 },
+                { icon:'🥜', name:'P⭐te noisette',      price:0.80 },
+                { icon:'🍦', name:'Chantilly extra',    price:0.50 },
+            ],
+        };
+
+        const REMOVE_BY_CATEGORY = {
+            default:         ['Oignon','Salade','Tomate','Cornichons','Sauce','Piment','Ail','Mayonnaise'],
+            salee:           ['Oignons','Herbes / Ciboulette','Piment','Sauce','Fromage'],
+            sucree_salee:    ['Miel / Sirop', 'Noix / Noix de pécan', 'Bacon / Charcuterie'],
+            boissons:        ['Sucre','Lait','Mousse de lait','Sirop'],
+            milkshakes:      ['Chantilly','Sauce chocolat','Topping'],
+            gaufres_sucrees: [
+                { icon:'??', name:'Boule de glace',     price:1.50 },
+                { icon:'??', name:'Sauce chocolat',     price:0.50 },
+                { icon:'??', name:'Coulis fraises',     price:0.70 },
+                { icon:'??', name:'Banane',             price:0.50 },
+                { icon:'??', name:'Pte noisette',      price:0.80 },
+                { icon:'??', name:'Chantilly extra',    price:0.50 },
+            ],
+            boissons_industrielles: [
+                { icon:'??', name:'Glaons extra',      price:0.00 },
+            ],
+            boissons_industrielles: [],
+        };
+
+        const EXTRAS_TITLE = {
+            default:         'Ajouter des extras',
+            boissons:        'Personnaliser votre boisson',
+            milkshakes:      'Ajouter des extras',
+            gaufres_sucrees: 'Ajouter des toppings',
+            boissons_industrielles: 'Personnaliser votre boisson',
+        };
+
+        const REMOVE_TITLE = {
+            default:         'Retirer des ingrédients',
+            boissons:        'Options à retirer',
+            milkshakes:      'Retirer des toppings',
+            gaufres_sucrees: 'Retirer des toppings',
+            boissons_industrielles: 'Options  retirer',
+        };
+
+        let modalItem    = null;
+        let modalQty     = 1;
+        let modalExtras  = [];
+        let modalRemoved = [];
+        let isMenuWizard = false;
+        let menuStepsConfig = [];
+        let currentMenuStepCounter = 0;
+        let menuSelectionsChoices = {};
+
+        const WIZARD_OPTIONS = {
+            gaufres: [
+                {% for item in saleeItems|merge(mixteItems|default([])) %}
+                { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            accompagnements: [
+                { icon:'🍟', name:'Frites de Patate Douce', price:0 },
+                { icon:'🥗', name:'Salade Verte', price:0 },
+                { icon:'🧀', name:'Cheese Naan', price:2.50 }
+            ],
+            boissons_industrielles: [],
+            boissons: [
+                {% for item in boissonsItems %}
+                {% set bIcon = '🥤' %}
+                {% if 'Café' in item.name or 'Cappuccino' in item.name or 'Latte' in item.name or 'Flat' in item.name %}{% set bIcon = '☕' %}{% endif %}
+                {% if 'Eau' in item.name %}{% set bIcon = '💧' %}{% endif %}
+                {% if 'Jus' in item.name %}{% set bIcon = '🧃' %}{% endif %}
+                { icon:'{{ bIcon }}', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            desserts: [
+                {% for item in dessertItems %}
+                {% set dIcon = '🍰' %}
+                {% if 'Milkshake' in item.name %}{% set dIcon = '🥤' %}{% elseif 'Gaufre' in item.name %}{% set dIcon = '🧇' %}{% endif %}
+                { icon:'{{ dIcon }}', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ]
+        };
+
+        function getMenuStepsFor(menuName, desc) {
+            let config = [];
+            let theDesc = desc.toLowerCase();
+            
+            if (theDesc.includes('gaufre au choix') || theDesc.includes('choix de gaufre') || !theDesc.includes('gaufre') || theDesc.includes('gaufre antillaise')) {
+                 config.push({ key: 'gaufre', title: 'Choisissez votre Gaufre', options: WIZARD_OPTIONS.gaufres });
+            }
+
+            if (theDesc.includes('accompagnement')) {
+                config.push({ key: 'accompagnement', title: 'Choisissez votre Accompagnement', options: WIZARD_OPTIONS.accompagnements });
+            } 
+            if (theDesc.includes('dessert') || theDesc.includes('brownie') || theDesc.includes('flan') || theDesc.includes('sorbet') || theDesc.includes('chichi') || theDesc.includes('kassav')) {
+                config.push({ key: 'dessert', title: 'Choisissez votre Dessert', options: WIZARD_OPTIONS.desserts });
+            }
+            if (theDesc.includes('boisson') || theDesc.includes('jus') || theDesc.includes('café') || theDesc.includes('planteur') || theDesc.includes('smoothie') || theDesc.includes('limonade') || theDesc.includes('thé')) {
+                config.push({ key: 'boisson', title: 'Choisissez votre Boisson', options: WIZARD_OPTIONS.boissons });
+            }
+            
+            // Fallback générique si rien trouvé
+            if (config.length === 0) {
+                config.push({ key: 'accompagnement', title: 'Choisissez votre Accompagnement', options: WIZARD_OPTIONS.accompagnements });
+                config.push({ key: 'boisson', title: 'Choisissez votre Boisson', options: WIZARD_OPTIONS.boissons });
+            }
+            // Ajouter de l'ordre au titre
+            config.forEach((c, idx) => {
+                c.title = `Étape ${idx + 1}/${config.length} : ${c.title}`;
+            });
+            return config;
+        }
+
+        function renderMenuStep() {
+            let step = menuStepsConfig[currentMenuStepCounter];
+            document.getElementById('extras-section-title').textContent = step.title;
+            
+            const grid = document.getElementById('extras-grid');
+            grid.innerHTML = step.options.map((e, i) => {
+                let isSelected = menuSelectionsChoices[currentMenuStepCounter] === i;
+                let selClass = isSelected ? 'selected' : '';
+                return `<div class="extra-item ${selClass}" id="menu-opt-${i}" onclick="selectMenuOption(${i})">
+                    <span class="extra-icon">${escHtmlModal(e.icon)}</span>
+                    <span class="extra-label">${escHtmlModal(e.name)}</span>
+                    <span class="extra-price" style="margin-left: auto;">${e.price > 0 ? '+' + e.price.toFixed(2) + ' €' : '<small>Inclus</small>'}</span>
+                </div>`;
+            }).join('');
+            
+            let btn = document.querySelector('.modal-add-btn');
+            if (currentMenuStepCounter < menuStepsConfig.length - 1) {
+                btn.innerHTML = 'Étape Suivante ➔';
+                btn.onclick = nextMenuStep;
+            } else {
+                btn.innerHTML = '🛒 Ajouter au panier';
+                btn.onclick = confirmAddToCart;
+            }
+            updateModalTotal();
+        }
+
+        function selectMenuOption(index) {
+            menuSelectionsChoices[currentMenuStepCounter] = index;
+            renderMenuStep(); // re-render to update selected UI
+        }
+
+        function nextMenuStep() {
+            if (menuSelectionsChoices[currentMenuStepCounter] === undefined) {
+                alert('Veuillez faire un choix pour continuer.');
+                return;
+            }
+            currentMenuStepCounter++;
+            renderMenuStep();
+        }
+
+        function openCustomModal(name, image, price, desc, category) {
+            modalItem    = { name, image, price, desc, category };
+            modalQty     = 1;
+            modalExtras  = [];
+            modalRemoved = [];
+            isMenuWizard = (category === 'menus');
+
+            if (isMenuWizard) {
+                menuStepsConfig = getMenuStepsFor(name, desc);
+                currentMenuStepCounter = 0;
+                menuSelectionsChoices = {};
+                
+                document.getElementById('m-name').textContent  = name;
+                document.getElementById('m-price').textContent = price;
+                document.getElementById('m-desc').textContent  = desc || '';
+                document.getElementById('m-img').src           = image;
+                document.getElementById('m-img').alt           = name;
+                document.getElementById('modal-qty').textContent = '1';
+                
+                renderMenuStep();
+                document.getElementById('modal-overlay').classList.add('open');
+                document.body.style.overflow = 'hidden';
+                return;
+            }
+
+            document.getElementById('m-name').textContent  = name;
+            document.getElementById('m-price').textContent = price;
+            document.getElementById('m-desc').textContent  = desc || '';
+            document.getElementById('m-img').src           = image;
+            document.getElementById('m-img').alt           = name;
+            document.getElementById('modal-qty').textContent = '1';
+            updateModalTotal();
+
+            const cat = EXTRAS_BY_CATEGORY[category] ? category : 'default';
+
+            const titleEl = document.getElementById('extras-section-title');
+            titleEl.textContent = EXTRAS_TITLE[cat] || EXTRAS_TITLE.default;
+            titleEl.style.display = EXTRAS_BY_CATEGORY[cat].length === 0 ? 'none' : 'block';
+            const extras = EXTRAS_BY_CATEGORY[cat];
+            const grid   = document.getElementById('extras-grid');
+            grid.innerHTML = extras.map((e, i) => `
+                <div class="extra-item" id="extra-${i}" onclick="toggleExtra(${i})">
+                    <span class="extra-icon">${escHtmlModal(e.icon)}</span>
+                    <span class="extra-label">${escHtmlModal(e.name)}</span>
+                    <span class="extra-price" style="margin-left: auto;">${e.price > 0 ? '+' + e.price.toFixed(2) + ' €' : '<small>Offert</small>'}</span>
+                </div>`).join('');
+            window._currentExtras = extras;
+            
+            let btn = document.querySelector('.modal-add-btn');
+            btn.innerHTML = '🛒 Ajouter au panier';
+            btn.onclick = confirmAddToCart;
+
+            document.getElementById('modal-overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function toggleExtra(i) {
+            if (isMenuWizard) return;
+            const el  = document.getElementById('extra-' + i);
+            const idx = modalExtras.indexOf(i);
+            if (idx === -1) { modalExtras.push(i); el.classList.add('selected'); }
+            else            { modalExtras.splice(idx, 1); el.classList.remove('selected'); }
+            updateModalTotal();
+        }
+
+        function changeModalQty(delta) {
+            modalQty = Math.max(1, modalQty + delta);
+            document.getElementById('modal-qty').textContent = modalQty;
+            updateModalTotal();
+        }
+
+        function updateModalTotal() {
+            if (!modalItem) return;
+            const base  = parseFloat(String(modalItem.price).replace(/[^\d.,]/g,'').replace(',','.')) || 0;
+            let extrasSum = 0;
+            
+            if (isMenuWizard) {
+                Object.keys(menuSelectionsChoices).forEach(stepIndex => {
+                    let step = menuStepsConfig[stepIndex];
+                    let opt = step.options[menuSelectionsChoices[stepIndex]];
+                    extrasSum += (opt.price || 0);
+                });
+            } else {
+                const extras = (window._currentExtras || []);
+                extrasSum = modalExtras.reduce((s, i) => s + (extras[i]?.price || 0), 0);
+            }
+            
+            const total  = (base + extrasSum) * modalQty;
+            document.getElementById('modal-total').innerHTML = `Total : <span>${total.toFixed(2)} €</span>`;
+        }
+
+        function confirmAddToCart() {
+            if (!modalItem) return;
+            const cart = getCart();
+            let extrasData = [];
+            
+            if (isMenuWizard) {
+                if (menuSelectionsChoices[currentMenuStepCounter] === undefined) {
+                    alert('Veuillez faire un choix pour cette étape.');
+                    return;
+                }
+                Object.keys(menuSelectionsChoices).forEach(stepIndex => {
+                    let step = menuStepsConfig[stepIndex];
+                    let opt = step.options[menuSelectionsChoices[stepIndex]];
+                    let shortTitle = step.title.split(': ')[1] || step.title;
+                    extrasData.push({ name: shortTitle + ' : ' + opt.name, price: opt.price });
+                });
+            } else {
+                const extras = (window._currentExtras || []);
+                extrasData = modalExtras.map(i => ({ name: extras[i].name, price: extras[i].price }));
+            }
+
+            const key = JSON.stringify(modalItem) + JSON.stringify(extrasData);
+            const ex  = cart.find(i => i._key === key);
+            if (ex) { ex.qty += modalQty; }
+            else {
+                cart.push({
+                    _key:    key,
+                    name:    modalItem.name,
+                    image:   modalItem.image,
+                    price:   modalItem.price,
+                    qty:     modalQty,
+                    extras:  extrasData.length  ? extrasData  : null,
+                    removed: null,
+                });
+            }
+            saveCart(cart);
+            closeModal();
+
+            const btn = document.querySelector(`[data-modal-name="${CSS.escape(modalItem.name)}"]`);
+            if (btn) { btn.textContent = '✓ Ajouté'; btn.classList.add('added'); setTimeout(() => { btn.innerHTML = modalItem.category === 'boissons_industrielles' ? '&#x1F6D2; Ajouter' : '&#x1F6D2; Personnaliser'; btn.classList.remove('added'); }, 1500); }
+        }
+
+        function escHtmlModal(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+
+
+</script>
+
+    {# ── Modal Personnalisation ── #}
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="m-name">
+        <div class="modal">
+            <div class="modal-header">
+                <img id="m-img" src="" alt="" class="modal-img">
+                <div class="modal-info">
+                    <p class="modal-name" id="m-name"></p>
+                    <p class="modal-price" id="m-price"></p>
+                    <p class="modal-desc" id="m-desc"></p>
+                </div>
+                <button class="modal-close" onclick="closeModal()" aria-label="Fermer">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-section-title" id="extras-section-title">Ajouter des extras</p>
+                <div class="extras-grid" id="extras-grid"></div>
+
+
+                <div class="qty-row">
+                    <div class="qty-control">
+                        <button class="modal-qty-btn" onclick="changeModalQty(-1)">−</button>
+                        <span class="modal-qty-val" id="modal-qty">1</span>
+                        <button class="modal-qty-btn" onclick="changeModalQty(1)">+</button>
+                    </div>
+                    <div class="modal-total" id="modal-total">Total : <span>0.00 €</span></div>
+                </div>
+
+                <button class="modal-add-btn" onclick="confirmAddToCart()">🛒 Ajouter au panier</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('modal-overlay');
+    if (overlay) {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    }
+
+    });
+
+    // --- Waffle Loader Animation ---
+    async function wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function animateLoader() {
+        try {
+            const waffle = document.getElementById('waffle');
+            const syrup = document.getElementById('syrup');
+            const loader = document.getElementById('page-loader');
+
+            // Fallback de sécurité: forcer la fermeture après 6s
+            const fallbackTimeout = setTimeout(() => {
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }, 500);
+                }
+            }, 6000);
+            
+            // 1. Apparition de la gaufre (Pop in)
+            await wait(200);
+            waffle.classList.add('animate-pop');
+            
+            // 2. Le sirop coule
+            await wait(500);
+            syrup.classList.add('animate-pour');
+            
+            // On laisse l'animation s'apprécier
+            await wait(1800);
+            
+            // Masquer le loader
+            clearTimeout(fallbackTimeout);
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                document.body.style.overflow = ''; // allow scrolling after loading
+            }, 500);
+            
+        } catch (err) {
+            console.error("Erreur dans l'animation :", err);
+            const loader = document.getElementById('page-loader');
+            if (loader) loader.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    }
+
+    // Démarrage sécurisé
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', animateLoader);
+    } else {
+        animateLoader();
+    }
+</script>
+</body>
+</html>

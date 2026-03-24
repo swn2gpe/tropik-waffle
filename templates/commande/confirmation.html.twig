@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color:#fff; --text-main:#000; --text-muted:#545454; --bg-muted:#f3f3f3; --accent-orange:#FB8500; --border-color:#e2e2e2; --btn-bg:#000; --btn-text:#fff; }
+        [data-theme="dark"] { --bg-color:#121212; --text-main:#fff; --text-muted:#a0a0a0; --bg-muted:#2a2a2a; --accent-orange:#FB8500; --border-color:#333; --btn-bg:#fff; --btn-text:#000; }
+        * { box-sizing: border-box; }
+        body { font-family:'Manrope',sans-serif; margin:0; background:var(--bg-color); color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; transition:background-color .3s,color .3s; }
+        .card { background:var(--bg-muted); border-radius:24px; padding:48px 56px; max-width:600px; width:100%; text-align:center; }
+        .check-circle { width:90px; height:90px; background:#22a722; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 28px; animation:pop .4s ease; }
+        @keyframes pop { 0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);} }
+        h1 { font-size:30px; font-weight:800; margin:0 0 10px; }
+        .subtitle { color:var(--text-muted); font-size:16px; margin:0 0 32px; }
+        .order-id { background:var(--bg-color); border:1.5px dashed var(--border-color); border-radius:14px; padding:16px 24px; margin-bottom:32px; display:inline-block; }
+        .order-id span { font-size:13px; color:var(--text-muted); display:block; margin-bottom:4px; }
+        .order-id strong { font-size:22px; color:var(--accent-orange); }
+        .detail-table { width:100%; text-align:left; border-collapse:collapse; margin-bottom:28px; }
+        .detail-table th { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); padding:0 0 10px; font-weight:700; }
+        .detail-table td { padding:10px 0; border-top:1px solid var(--border-color); font-size:14px; vertical-align:top; }
+        .item-name { font-weight:700; }
+        .item-extra { font-size:12px; color:var(--text-muted); margin-top:3px; }
+        .item-removed { font-size:12px; color:#e03131; margin-top:3px; }
+        .totals { text-align:right; margin-bottom:32px; }
+        .totals-line { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; }
+        .totals-line.total { font-size:18px; font-weight:800; border-top:1.5px solid var(--border-color); padding-top:14px; margin-top:8px; }
+        .totals-line.total span:last-child { color:var(--accent-orange); }
+        .mode-badge { display:inline-flex; align-items:center; gap:8px; background:var(--bg-color); border:1.5px solid var(--border-color); border-radius:50px; padding:8px 20px; font-size:14px; font-weight:700; margin-bottom:28px; }
+        .btn-group { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+        .btn { padding:13px 28px; border-radius:30px; font-family:inherit; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; border:none; transition:opacity .2s; display:inline-block; }
+        .btn-primary { background:var(--accent-orange); color:#fff; }
+        .btn-secondary { background:var(--bg-color); border:2px solid var(--border-color); color:var(--text-main); }
+        .btn:hover { opacity:.85; }
+
+        /* Reviews */
+        .review-section { text-align:left;margin-top:36px;border-top:1.5px solid var(--border-color);padding-top:28px; }
+        .review-section h2 { font-size:20px;font-weight:800;margin:0 0 18px; }
+        .review-item { background:var(--bg-color);border-radius:14px;padding:16px;margin-bottom:12px; }
+        .review-item label { display:block;font-weight:700;font-size:14px;margin-bottom:8px; }
+        .stars { display:flex;gap:4px;margin-bottom:8px; }
+        .stars span { font-size:24px;cursor:pointer;color:#555;transition:color .15s; }
+        .stars span.active { color:#f9a825; }
+        .review-item textarea { width:100%;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-muted);color:var(--text-main);font-family:inherit;font-size:13px;padding:10px;resize:vertical;min-height:60px; }
+        .review-submit { margin-top:14px;background:var(--accent-orange);color:#fff;border:none;border-radius:30px;padding:12px 28px;font-weight:700;font-size:14px;cursor:pointer; }
+        .review-submit:disabled { opacity:.5; }
+        .review-msg { margin-top:10px;font-size:13px;font-weight:600; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="check-circle">✓</div>
+        <h1>Commande confirmée !</h1>
+        <p class="subtitle">Merci pour votre commande. Préparez-vous à vous régaler 🌴</p>
+
+        <div class="order-id">
+            <span>Numéro de commande</span>
+            <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="mode-badge">
+            {% if order.mode == 'sur-place' %}🍽️ Sur Place{% else %}🛵 Emporter{% endif %}
+        </div>
+
+        <table class="detail-table">
+            <thead>
+                <tr>
+                    <th>Article</th>
+                    <th style="text-align:right">Qté</th>
+                    <th style="text-align:right">Prix</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td>
+                        <div class="item-name">{{ item.productName }}</div>
+                        {% if item.extras %}
+                            <div class="item-extra">
+                                ➕ {{ item.extras|map(e => e.name)|join(', ') }}
+                            </div>
+                        {% endif %}
+                        {% if item.removed %}
+                            <div class="item-removed">
+                                ➖ Sans : {{ item.removed|join(', ') }}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right;font-weight:600">{{ item.quantity }}</td>
+                    <td style="text-align:right;font-weight:600">{{ item.lineTotal|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="totals-line">
+                <span>Sous-total</span>
+                <span>{{ (order.total - order.deliveryFee + order.discount)|number_format(2, ',', ' ') }} €</span>
+            </div>
+            {% if order.discount > 0 %}
+            <div class="totals-line" style="color:#22a722;font-weight:700">
+                <span>Réduction{% if order.promoCode %} ({{ order.promoCode }}){% endif %}</span>
+                <span>−{{ order.discount|number_format(2, ',', ' ') }} €</span>
+            </div>
+            {% endif %}
+            <div class="totals-line">
+                <span>Livraison</span>
+                <span>{{ order.deliveryFee|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="totals-line total">
+                <span>Total payé</span>
+                <span>{{ order.total|number_format(2, ',', ' ') }} €</span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <a href="{{ path('app_menu') }}" class="btn btn-primary">🌴 Continuer mes achats</a>
+            {% if app.user %}
+                <a href="{{ path('app_order_history') }}" class="btn btn-secondary">📦 Mes commandes</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const t = localStorage.getItem('theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+    </script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #000000;
+            --text-muted: #545454;
+            --bg-muted: #f3f3f3;
+            --accent-orange: #FB8500;
+            --border-color: #e2e2e2;
+            --btn-bg: #000000;
+            --btn-text: #ffffff;
+        }
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bg-muted: #2a2a2a;
+            --accent-orange: #FB8500;
+            --border-color: #333333;
+            --btn-bg: #ffffff;
+            --btn-text: #000000;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Manrope', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Header */
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 40px; border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; background: var(--bg-color); z-index: 100;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; color: var(--text-main); }
+        .logo span { color: var(--accent-orange); }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle {
+            background: var(--bg-muted); border: none; border-radius: 50%;
+            width: 45px; height: 45px; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background-color 0.3s;
+        }
+        .theme-toggle:hover { filter: brightness(0.9); }
+        .back-btn {
+            background: var(--bg-muted); color: var(--text-main);
+            padding: 12px 24px; border-radius: 30px; text-decoration: none;
+            font-weight: 700; transition: background-color 0.3s, color 0.3s;
+        }
+        .back-btn:hover { filter: brightness(0.9); }
+
+        /* Layout */
+        main {
+            max-width: 1100px; margin: 0 auto; padding: 50px 40px;
+            display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start;
+        }
+        @media (max-width: 800px) {
+            main { grid-template-columns: 1fr; padding: 30px 20px; }
+            header { padding: 15px 20px; }
+        }
+
+        /* Titre */
+        .page-title { font-size: 38px; font-weight: 800; margin: 0 0 30px 0; letter-spacing: -1px; }
+
+        /* Panier vide */
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+            grid-column: 1 / -1;
+        }
+        .empty-state .icon { font-size: 72px; margin-bottom: 20px; }
+        .empty-state h2 { font-size: 26px; font-weight: 800; margin: 0 0 10px 0; }
+        .empty-state p { color: var(--text-muted); font-size: 16px; margin: 0 0 30px 0; }
+        .empty-state a {
+            background: var(--btn-bg); color: var(--btn-text);
+            padding: 14px 32px; border-radius: 30px; text-decoration: none;
+            font-weight: 700; font-size: 16px; display: inline-block;
+        }
+
+        /* Liste des articles */
+        .cart-list { display: flex; flex-direction: column; gap: 16px; }
+        .cart-item {
+            display: flex; align-items: center; gap: 16px;
+            background: var(--bg-muted); border-radius: 16px; padding: 16px;
+            transition: background-color 0.3s;
+        }
+        .cart-item img {
+            width: 80px; height: 80px; border-radius: 12px;
+            object-fit: cover; flex-shrink: 0;
+        }
+        .cart-item-info { flex: 1; min-width: 0; }
+        .cart-item-name { font-size: 16px; font-weight: 700; margin: 0 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cart-item-price { font-size: 15px; color: var(--text-muted); font-weight: 500; }
+        .cart-item-extras { font-size: 12px; color: var(--accent-orange); margin-top: 2px; }
+        .cart-item-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .qty-btn {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            border-radius: 50%; width: 32px; height: 32px;
+            font-size: 18px; font-weight: 700; cursor: pointer; color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+            transition: background-color 0.2s;
+        }
+        .qty-btn:hover { background: var(--border-color); }
+        .qty-value { font-size: 16px; font-weight: 700; min-width: 20px; text-align: center; }
+        .remove-btn {
+            background: none; border: none; cursor: pointer; font-size: 20px;
+            color: var(--text-muted); padding: 4px; line-height: 1;
+            transition: color 0.2s;
+        }
+        .remove-btn:hover { color: #e03131; }
+
+        /* Récapitulatif */
+        .summary-box {
+            background: var(--bg-muted); border-radius: 20px; padding: 28px;
+            position: sticky; top: 90px; transition: background-color 0.3s;
+        }
+        .summary-box h2 { font-size: 22px; font-weight: 800; margin: 0 0 24px 0; }
+        .summary-line {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; font-size: 15px;
+        }
+        .summary-line.total {
+            border-top: 1px solid var(--border-color); padding-top: 16px;
+            margin-top: 8px; font-size: 18px; font-weight: 800;
+        }
+        .summary-line span:last-child { font-weight: 600; }
+        .summary-line.total span:last-child { color: var(--accent-orange); font-size: 22px; }
+        .order-btn {
+            display: block; width: 100%; padding: 16px;
+            background: var(--accent-orange); color: #fff;
+            border: none; border-radius: 30px; font-size: 17px; font-weight: 800;
+            cursor: pointer; font-family: inherit; margin-top: 20px;
+            transition: opacity 0.2s;
+        }
+        .order-btn:hover { opacity: 0.88; }
+        .order-btn:disabled { opacity: 0.4; cursor: default; }
+        .promo-section { margin-top: 18px; }
+        .promo-section label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 6px; }
+        .promo-row { display: flex; gap: 8px; }
+        .promo-input {
+            flex: 1; padding: 10px 14px; border-radius: 30px;
+            border: 1px solid var(--border-color); background: var(--bg-color);
+            color: var(--text-main); font-size: 14px; font-family: inherit; outline: none;
+        }
+        .promo-apply {
+            background: var(--btn-bg); color: var(--btn-text);
+            border: none; border-radius: 30px; padding: 10px 16px;
+            font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+
+        /* Mode Sur place / À emporter */
+        .mode-section { margin-bottom: 20px; }
+        .mode-section > p { font-size: 13px; color: var(--text-muted); margin: 0 0 8px 0; font-weight: 600; }
+        .mode-selector { display: flex; gap: 8px; }
+        .mode-btn {
+            flex: 1; padding: 12px 8px; border-radius: 30px;
+            border: 2px solid var(--border-color); background: var(--bg-color);
+            color: var(--text-muted); font-size: 14px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: all 0.2s; text-align: center;
+        }
+        .mode-btn:hover { border-color: var(--accent-orange); }
+        .mode-btn.active { border-color: var(--accent-orange); background: var(--accent-orange); color: #fff; }
+
+        /* Toast commande */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: #22a722; color: #fff; padding: 16px 32px;
+            border-radius: 50px; font-weight: 700; font-size: 16px;
+            z-index: 9999; transition: transform 0.4s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">🌙</button>
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="back-btn" style="background:var(--bg-muted);color:var(--text-main);">👤 {{ app.user.firstName ?? app.user.email }}</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="back-btn" style="background:var(--bg-muted);color:var(--text-main);">🔑 Connexion</a>
+            {% endif %}
+            <a href="{{ path('app_menu') }}" class="back-btn">← Continuer mes achats</a>
+        </div>
+    </header>
+
+    {# Panier vide — visible par défaut, masqué par JS si panier rempli #}
+    <main id="empty-state">
+        <div class="empty-state">
+            <div class="icon">🛒</div>
+            <h2>Votre panier est vide</h2>
+            <p>Ajoutez des waffles, boissons ou desserts depuis le menu.</p>
+            <a href="{{ path('app_menu') }}">Découvrir le menu</a>
+        </div>
+    </main>
+
+    {# Panier rempli #}
+    <main id="cart-state" style="display:none;">
+        <div>
+            <h1 class="page-title">Mon Panier 🛒</h1>
+            <div class="cart-list" id="cart-list"></div>
+        </div>
+
+        <div class="summary-box">
+            <h2>Récapitulatif</h2>
+            <div class="summary-line">
+                <span>Sous-total</span>
+                <span id="subtotal">0.00 €</span>
+            </div>
+            <div class="summary-line">
+                <span id="delivery-label">Livraison</span>
+                <span id="delivery-fee">0.99 €</span>
+            </div>
+            <div class="summary-line total">
+                <span>Total</span>
+                <span id="total">0.00 €</span>
+            </div>
+
+            <div class="mode-section">
+                <p>Mode de consommation</p>
+                <div class="mode-selector">
+                    <button class="mode-btn" id="btn-surplace" onclick="setMode('sur-place')">🪑 Sur place</button>
+                    <button class="mode-btn" id="btn-emporter" onclick="setMode('emporter')">🥡 À emporter</button>
+                </div>
+            </div>
+
+            {% if app.user %}
+            <div class="promo-section" style="margin-bottom:20px;">
+                <label>Mes points de fidélité (💎 <span id="user-points">{{ app.user.fidelityPoints }}</span> points)</label>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">100 points = 1€ de réduction</p>
+                <div class="promo-row">
+                    <input type="number" class="promo-input" id="points-input" placeholder="Combien de points utiliser ?" max="{{ app.user.fidelityPoints }}" min="0" step="100">
+                    <button class="promo-apply" onclick="applyPoints()">Appliquer</button>
+                </div>
+                <div id="points-msg" style="font-size:13px;margin-top:6px;"></div>
+            </div>
+            {% endif %}
+
+
+
+            <button class="order-btn" id="order-btn" onclick="placeOrder()">
+                🌴 Commander maintenant
+            </button>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">✅ Commande passée avec succès !</div>
+
+    <script>
+        // --- Thème ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+        themeToggle.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme');
+            if (theme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️';
+            }
+        });
+
+        // --- Panier ---
+        function getCart() {
+            try {
+                const raw = localStorage.getItem('waffle_cart');
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                console.warn('Panier corrompu, réinitialisation.', e);
+                localStorage.removeItem('waffle_cart');
+                return [];
+            }
+        }
+        function saveCart(cart) {
+            localStorage.setItem('waffle_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function parsePrice(val) {
+            if (typeof val === 'number') return val;
+            return parseFloat(String(val).replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+        }
+
+        function getExtrasTotal(item) {
+            if (!item.extras || !Array.isArray(item.extras)) return 0;
+            return item.extras.reduce((s, e) => s + (parseFloat(e.price) || 0), 0);
+        }
+
+        function getItemUnitPrice(item) {
+            return parsePrice(item.price) + getExtrasTotal(item);
+        }
+
+        function renderCart() {
+            const cart = getCart();
+            const emptyEl  = document.getElementById('empty-state');
+            const cartEl   = document.getElementById('cart-state');
+            const listEl   = document.getElementById('cart-list');
+
+            if (cart.length === 0) {
+                emptyEl.style.display = 'grid';
+                cartEl.style.display  = 'none';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+            cartEl.style.display  = 'grid';
+
+            listEl.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <img src="${escHtml(item.image)}" alt="${escHtml(item.name)}">
+                    <div class="cart-item-info">
+                        <p class="cart-item-name">${escHtml(item.name)}</p>
+                        <p class="cart-item-price">${getItemUnitPrice(item).toFixed(2)} EUR / unité</p>
+                        ${item.extras && item.extras.length ? `<p class="cart-item-extras">+ ${item.extras.map(e => escHtml(e.name)).join(', ')}</p>` : ''}
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="qty-btn" onclick="changeQty(${index}, -1)">−</button>
+                        <span class="qty-value">${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeItem(${index})" title="Supprimer">🗑</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateTotals();
+        }
+
+        function escHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function changeQty(index, delta) {
+            const cart = getCart();
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            saveCart(cart);
+        }
+
+        function removeItem(index) {
+            const cart = getCart();
+            cart.splice(index, 1);
+            saveCart(cart);
+        }
+
+        let discount = 0;
+        let pointsUsed = 0;
+        let pointsDiscount = 0;
+        let promoCodeName = null;
+        let orderMode = localStorage.getItem('orderMode') || 'emporter';
+
+        function setMode(mode) {
+            orderMode = mode;
+            localStorage.setItem('orderMode', mode);
+            document.getElementById('btn-surplace').classList.toggle('active', mode === 'sur-place');
+            document.getElementById('btn-emporter').classList.toggle('active', mode === 'emporter');
+            const labelEl = document.getElementById('delivery-label');
+            if (labelEl) labelEl.textContent = mode === 'sur-place' ? 'Service' : 'Livraison';
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const cart = getCart();
+            const subtotal = cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
+            const delivery = cart.length > 0 && orderMode === 'emporter' ? 0.99 : 0;
+            const totalDiscount = discount + pointsDiscount;
+            const total    = Math.max(0, subtotal - totalDiscount) + delivery;
+
+            document.getElementById('subtotal').textContent     = subtotal.toFixed(2) + ' €';
+            document.getElementById('delivery-fee').textContent = delivery.toFixed(2) + ' €';
+            document.getElementById('total').textContent        = total.toFixed(2) + ' €';
+        }
+
+        async function applyPromo() {
+            const code  = document.getElementById('promo-input').value.trim().toUpperCase();
+            const msgEl = document.getElementById('promo-msg');
+            
+            if (!code) {
+                discount = 0;
+                promoCodeName = null;
+                msgEl.textContent = '';
+                updateTotals();
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/promo/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    if (data.type === 'percentage') {
+                        // Pourcentages simplifiés, calcul lié au sous-total (sans livraison)
+                        const cart = getCart();
+                        const subtotal = cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
+                        discount = subtotal * (data.discount / 100);
+                    } else {
+                        discount = parseFloat(data.discount);
+                    }
+                    promoCodeName = code;
+                    msgEl.style.color = '#22a722';
+                    msgEl.textContent = `✓ Code appliqué ! -${discount.toFixed(2)} €`;
+                } else {
+                    discount = 0;
+                    promoCodeName = null;
+                    msgEl.style.color = '#e03131';
+                    msgEl.textContent = data.error || 'Code invalide.';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            updateTotals();
+        }
+
+        function applyPoints() {
+            const inputEl = document.getElementById('points-input');
+            const msgEl = document.getElementById('points-msg');
+            if (!inputEl) return;
+            
+            const maxPoints = parseInt(inputEl.getAttribute('max')) || 0;
+            let val = parseInt(inputEl.value) || 0;
+
+            if (val > maxPoints) val = maxPoints;
+            if (val < 0) val = 0;
+
+            pointsUsed = val;
+            pointsDiscount = pointsUsed / 100;
+
+            if (pointsUsed > 0) {
+                msgEl.style.color = '#22A722';
+                msgEl.textContent = `💎 -${pointsDiscount.toFixed(2)} € appliqués`;
+            } else {
+                msgEl.textContent = '';
+            }
+            updateTotals();
+        }
+
+        function placeOrder() {
+            const cart = getCart();
+            if (cart.length === 0) return;
+
+            const btn = document.getElementById('order-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Traitement…';
+
+            const mode       = orderMode;
+            const promoCode  = promoCodeName;
+            const delivery   = cart.length > 0 && orderMode === 'emporter' ? 0.99 : 0;
+
+            const payload = {
+                items:       cart,
+                mode:        mode,
+                promoCode:   promoCode,
+                discount:    discount,     // Promo discount brut
+                pointsUsed:  pointsUsed,   // Points fidélité utilisés
+                deliveryFee: delivery,
+            };
+
+            fetch('{{ path('app_order_validate') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.removeItem('waffle_cart');
+                    window.location.href = data.redirect;
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = '🌴 Commander maintenant';
+                    alert('Erreur : ' + (data.error || 'Impossible de passer la commande.'));
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.textContent = '🌴 Commander maintenant';
+                alert('Erreur réseau. Veuillez réessayer.');
+            });
+        }
+
+        // Initialisation
+        try {
+            setMode(orderMode);
+            renderCart();
+        } catch (e) {
+            console.error('Erreur initialisation panier:', e);
+            document.getElementById('empty-state').style.display = 'grid';
+            document.getElementById('cart-state').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

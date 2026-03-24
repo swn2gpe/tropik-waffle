@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi de Commande #{{ order.id }} - Tropik Waffle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <meta http-equiv="refresh" content="10">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bg-muted: #222222;
+            --accent-orange: #FB8500;
+            --border-color: #333333;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tracking-container {
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .tracking-container h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .tracking-container h1 span { color: var(--accent-orange); }
+        .tracking-info {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 35px;
+        }
+        .status-attente { background: #f39c12; color: #fff; }
+        .status-prep { background: #3498db; color: #fff; }
+        .status-prete { background: #2ecc71; color: #fff; }
+        .status-terminee { background: #95a5a6; color: #fff; }
+        .status-annulee { background: #e74c3c; color: #fff; }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            margin: 0 20px;
+        }
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: 4px;
+            background: #333;
+            z-index: 1;
+            border-radius: 2px;
+        }
+        .step-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            width: 80px;
+        }
+        .step {
+            width: 42px;
+            height: 42px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .step.active { background: var(--accent-orange); color: #fff; box-shadow: 0 0 15px rgba(251,133,0,0.4); }
+        .step.done { background: #2ecc71; color: #fff; }
+        .step-label {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 14px 30px;
+            background: var(--accent-orange);
+            color: #fff;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: filter 0.2s, transform 0.1s;
+        }
+        .btn-back:hover { filter: brightness(1.1); transform: scale(1.03); }
+    </style>
+</head>
+<body>
+
+<div class="tracking-container">
+    <h1>Suivi commande <span>#{{ order.id }}</span></h1>
+    <p class="tracking-info">{{ order.total|number_format(2, ',', ' ') }} € · {{ order.mode }}</p>
+
+    {% set statusClass = 'status-attente' %}
+    {% set s1 = 'active' %}{% set s2 = '' %}{% set s3 = '' %}
+
+    {% if order.status == 'En préparation' %}
+        {% set statusClass = 'status-prep' %}
+        {% set s1 = 'done' %}{% set s2 = 'active' %}
+    {% elseif order.status == 'Prête' %}
+        {% set statusClass = 'status-prete' %}
+        {% set s1 = 'done' %}{% set s2 = 'done' %}{% set s3 = 'active' %}
+    {% elseif order.status == 'Terminée' %}
+        {% set statusClass = 'status-terminee' %}
+        {% set s1 = 'done' %}{% set s2 = 'done' %}{% set s3 = 'done' %}
+    {% elseif order.status == 'Annulée' %}
+        {% set statusClass = 'status-annulee' %}
+    {% endif %}
+
+    <div class="status-badge {{ statusClass }}">
+        {{ order.status|upper }}
+    </div>
+
+    <div class="progress-bar">
+        <div class="step-wrap"><div class="step {{ s1 }}">1</div><div class="step-label">Envoyée</div></div>
+        <div class="step-wrap"><div class="step {{ s2 }}">2</div><div class="step-label">Préparation</div></div>
+        <div class="step-wrap"><div class="step {{ s3 }}">3</div><div class="step-label">Prête</div></div>
+    </div>
+
+    <a href="{{ path('app_root') }}" class="btn-back">🏠 Retour à l'accueil</a>
+</div>
+
+</body>
+</html>
