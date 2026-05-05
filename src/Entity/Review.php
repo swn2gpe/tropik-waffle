@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\ReviewRepository;
@@ -7,7 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * @ORM\Entity(repositoryClass="App\Repository\ReviewRepository")
- * @ORM\Table(name="review")
+ * @ORM\Table(name="avis")
  */
 class Review
 {
@@ -74,3 +73,4 @@ class Review
 
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }
+

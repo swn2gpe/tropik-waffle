@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
@@ -52,6 +51,12 @@ class Dessert
      */
     private string $price;
 
+    /**
+     * @ORM\ManyToOne(targetEntity=Category::class)
+     * @ORM\JoinColumn(nullable=true)
+     */
+    private ?Category $mainCategory = null;
+
     // ---- Getters & Setters ----
 
     public function getId(): int { return $this->id; }
@@ -78,6 +83,9 @@ class Dessert
     public function setPrice(string $price): self { $this->price = $price; return $this; }
 
     public function getDesc(): string { return $this->description; }
+
+    public function getMainCategory(): ?Category { return $this->mainCategory; }
+    public function setMainCategory(?Category $cat): self { $this->mainCategory = $cat; return $this; }
 
     public function getCategory(): string { return 'desserts'; }
 }

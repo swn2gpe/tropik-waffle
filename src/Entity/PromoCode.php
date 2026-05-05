@@ -1,11 +1,11 @@
 <?php
-
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
 /**
  * @ORM\Entity(repositoryClass="App\Repository\PromoCodeRepository")
+ * @ORM\Table(name="code_promo")
  */
 class PromoCode
 {
@@ -89,3 +89,4 @@ class PromoCode
         return $this;
     }
 }
+

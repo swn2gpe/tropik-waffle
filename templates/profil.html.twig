@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,16 +6,21 @@
     <title>Mon Profil - Tropik Waffle</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-color:#ffffff;--text-main:#000000;--text-muted:#545454;--bg-muted:#f3f3f3;--accent-orange:#FB8500;--border-color:#e2e2e2;--btn-bg:#000000;--btn-text:#ffffff; }
-        [data-theme="dark"] { --bg-color:#121212;--text-main:#ffffff;--text-muted:#a0a0a0;--bg-muted:#2a2a2a;--accent-orange:#FB8500;--border-color:#333333;--btn-bg:#ffffff;--btn-text:#000000; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3, .card-title, .section-header h2, .sub-section-header h3, .welcome-banner h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
+        :root {
+            --font-display: 'SaintRegus', sans-serif; --bg-color:#FCFBF5;--text-main:#3D2415;--text-muted:#64748B;--bg-muted:#FFFFFF;--accent:#8B4513;--accent-dark:#5E2F0D;--accent-rose:#8B4513;--border-color:#E2E8F0;--btn-bg:#8B4513;--btn-text:#ffffff; }
         * { box-sizing: border-box; }
-        body { font-family:'Manrope',sans-serif;margin:0;background:var(--bg-color);color:var(--text-main);transition:background-color 0.3s,color 0.3s; }
+        body { font-family:'Manrope',sans-serif;margin:0;background: #FCFBF5;color:var(--text-main);transition:background-color 0.3s,color 0.3s; }
         header { display:flex;align-items:center;justify-content:space-between;padding:15px 40px;border-bottom:1px solid var(--border-color);position:sticky;top:0;background:var(--bg-color);z-index:100;transition:background-color 0.3s; }
-        .logo { font-size:24px;font-weight:800;text-decoration:none;color:var(--text-main); }
-        .logo span { color:var(--accent-orange); }
+        .logo { font-size:24px;font-family: var(--font-display); letter-spacing: 1px;text-decoration:none;color:var(--text-main); }
+        .logo span { background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
         .header-actions { display:flex;align-items:center;gap:15px; }
-        .theme-toggle { background:var(--bg-muted);border:none;border-radius:50%;width:45px;height:45px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center; transition:background-color 0.3s; }
-        .btn-outline { background:var(--bg-muted);color:var(--text-main);padding:10px 20px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px;transition:filter 0.2s; border:none;cursor:pointer;font-family:inherit; }
+.btn-outline { background:var(--bg-muted);color:var(--text-main);padding:10px 20px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px;transition:filter 0.2s; border:none;cursor:pointer;font-family:inherit; }
         .btn-outline:hover { filter:brightness(0.9); }
         .btn-danger { background:#e03131;color:#fff;padding:10px 20px;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px;transition:opacity 0.2s; }
         .btn-danger:hover { opacity:0.85; }
@@ -25,7 +30,7 @@
 
         /* Avatar & entête */
         .profile-header { display:flex;align-items:center;gap:24px;margin-bottom:48px; }
-        .avatar { width:82px;height:82px;border-radius:50%;background:var(--accent-orange);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:-1px;position:relative;overflow:hidden; }
+        .avatar { width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#8B4513,#5E2F0D);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:-1px;position:relative;overflow:hidden; }
         .avatar img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
         .avatar-wrapper { position:relative;width:82px;height:82px;flex-shrink:0;cursor:pointer; }
         .avatar-wrapper:hover .avatar-overlay { opacity:1; }
@@ -34,7 +39,7 @@
         .avatar-upload-input { display:none; }
         .profile-header-info h1 { font-size:28px;font-weight:800;margin:0 0 5px 0; }
         .profile-header-info p { color:var(--text-muted);margin:0;font-size:14px; }
-        .badge-member { display:inline-block;background:var(--accent-orange);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
+        .badge-member { display:inline-block;background:linear-gradient(135deg,#8B4513,#5E2F0D);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
 
         /* Alertes */
         .alert-error { background:#ffeaea;color:#c0392b;border-radius:14px;padding:14px 18px;font-size:14px;margin-bottom:24px;font-weight:600; }
@@ -48,7 +53,7 @@
         .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:14px; }
         @media(max-width:500px){ .stats{grid-template-columns:1fr 1fr;} }
         .stat-card { background:var(--bg-color);border-radius:16px;padding:22px 16px;text-align:center;transition:background-color 0.3s; }
-        .stat-card .num { font-size:28px;font-weight:800;color:var(--accent-orange); }
+        .stat-card .num { font-size:28px;font-weight:800;background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
         .stat-card .label { font-size:12px;color:var(--text-muted);margin-top:5px;font-weight:600; }
 
         /* Formulaires */
@@ -57,10 +62,10 @@
         .form-group { margin-bottom:16px; }
         .form-group label { display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-muted); }
         .form-group input { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s; }
-        .form-group input:focus { border-color:var(--accent-orange); }
+        .form-group input:focus { border-color:#8B4513; }
         .form-group input[readonly] { opacity:0.55;cursor:default; }
-        .save-btn { background:var(--accent-orange);color:#fff;border:none;border-radius:30px;padding:13px 32px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity 0.2s;margin-top:6px; }
-        .save-btn:hover { opacity:0.88; }
+        .save-btn { background:linear-gradient(135deg,#8B4513,#5E2F0D);color:#fff;border:none;border-radius:30px;padding:13px 32px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:all 0.2s;margin-top:6px;box-shadow:0 6px 20px rgba(139,69,19,0.3); }
+        .save-btn:hover { transform:translateY(-2px);box-shadow:0 8px 25px rgba(139,69,19,0.4); }
 
         /* Zone danger */
         .danger-zone { border:2px solid #e03131;border-radius:20px;padding:28px; }
@@ -74,49 +79,40 @@
         .fav-card img { width:100%;height:130px;object-fit:cover; }
         .fav-card-body { padding:12px;display:flex;flex-direction:column;gap:6px; }
         .fav-card-body h4 { margin:0;font-size:14px;font-weight:700; }
-        .fav-card-body span { color:var(--accent-orange);font-weight:700;font-size:14px; }
+        .fav-card-body span { color:#8B4513;font-weight:700;font-size:14px; }
         .fav-card-actions { display:flex;gap:8px;margin-top:6px; }
         .fav-card-actions button { flex:1;border:none;border-radius:10px;padding:8px 0;font-size:12px;font-weight:600;cursor:pointer; }
-        .fav-add-btn { background:var(--accent-orange);color:#fff; }
+        .fav-add-btn { background:linear-gradient(135deg,#8B4513,#5E2F0D);color:#fff; }
         .fav-del-btn { background:#333;color:#ff5555; }
 
         /* Wallet */
         .wallet-cards { display:flex;flex-direction:column;gap:12px;margin-bottom:20px; }
         .wallet-card { display:flex;align-items:center;gap:16px;background:var(--bg-color);border-radius:16px;padding:18px 20px;transition:background-color 0.3s;position:relative; }
-        .wallet-card.is-default { border:2px solid var(--accent-orange); }
+        .wallet-card.is-default { border:2px solid #8B4513; }
         .wallet-card .card-icon { font-size:32px;flex-shrink:0; }
         .wallet-card .card-info { flex:1; }
         .wallet-card .card-brand { font-weight:700;font-size:15px; }
         .wallet-card .card-number { color:var(--text-muted);font-size:13px;margin-top:2px; }
         .wallet-card .card-expiry { color:var(--text-muted);font-size:12px; }
         .wallet-card .card-actions { display:flex;gap:8px;align-items:center; }
-        .wallet-card .badge-default { background:var(--accent-orange);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px; }
+        .wallet-card .badge-default { background:linear-gradient(135deg,#8B4513,#5E2F0D);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px; }
         .card-btn { background:var(--bg-muted);border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text-main);transition:filter 0.2s; }
         .card-btn:hover { filter:brightness(0.85); }
         .card-btn.danger { background:#e03131;color:#fff; }
         .wallet-empty { color:var(--text-muted);font-size:14px;text-align:center;padding:30px 0; }
         .add-card-toggle { background:none;border:2px dashed var(--border-color);border-radius:16px;padding:18px;text-align:center;cursor:pointer;color:var(--text-muted);font-weight:700;font-size:14px;font-family:inherit;width:100%;transition:border-color 0.2s; }
-        .add-card-toggle:hover { border-color:var(--accent-orange);color:var(--accent-orange); }
+        .add-card-toggle:hover { border-color:#8B4513;color:#8B4513; }
         .add-card-form { display:none;margin-top:16px; }
         .add-card-form.visible { display:block; }
 
         /* Section admin */
-        .admin-section { border:2px solid var(--accent-orange);border-radius:20px;padding:32px;margin-bottom:22px; }
-        .admin-section .section-title { color:var(--accent-orange); }
-        .badge-admin { display:inline-block;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
+        .admin-section { border:2px solid #8B4513;border-radius:20px;padding:32px;margin-bottom:22px; }
+        .admin-section .section-title { color:#8B4513; }
+        .badge-admin { display:inline-block;background:#F5B041;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
         .form-group select { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none; }
-        .form-group select:focus { border-color:var(--accent-orange); }
+        .form-group select:focus { border-color:#8B4513; }
         .form-group textarea { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;resize:vertical;min-height:90px; }
-        .form-group textarea:focus { border-color:var(--accent-orange); }
-
-        /* Section admin */
-        .admin-section { border:2px solid var(--accent-orange);border-radius:20px;padding:32px;margin-bottom:22px; }
-        .admin-section .section-title { color:var(--accent-orange); }
-        .badge-admin { display:inline-block;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:10px;vertical-align:middle; }
-        .form-group select { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none; }
-        .form-group select:focus { border-color:var(--accent-orange); }
-        .form-group textarea { width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--bg-color);color:var(--text-main);font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;resize:vertical;min-height:90px; }
-        .form-group textarea:focus { border-color:var(--accent-orange); }
+        .form-group textarea:focus { border-color:#8B4513; }
     </style>
 </head>
 <body>
@@ -126,7 +122,10 @@
             <a href="{{ path('app_menu') }}" class="btn-outline">🍽️ Menu</a>
             <a href="{{ path('app_panier') }}" class="btn-outline">🛒 Panier</a>
             <a href="{{ path('app_order_history') }}" class="btn-outline">📦 Commandes</a>
-            <button class="theme-toggle" id="theme-toggle">🌙</button>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('admin_dashboard') }}" class="btn-outline">🛠️ Admin</a>
+                <a href="{{ path('app_kitchen_dashboard') }}" class="btn-outline">👩‍🍳 Cuisine</a>
+            {% endif %}
             <a href="{{ path('app_logout') }}" class="btn-danger">Déconnexion</a>
         </div>
     </header>
@@ -314,60 +313,8 @@
             </div>
         </div>
 
-        {# ─── Section Admin : Ajouter un waffle ─── #}
-        {% if is_granted('ROLE_ADMIN') %}
-        <div class="admin-section">
-            <h2 class="section-title">� Ajouter un waffle <span class="badge-admin">Admin</span></h2>
-            <form method="POST" action="{{ path('app_profil') }}">
-                <input type="hidden" name="action" value="add_bokit">
-                <div class="row">
-                    <div class="form-group">
-                        <label>Nom du waffle *</label>
-                        <input type="text" name="name" placeholder="ex : Waffle Poulet" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Catégorie *</label>
-                        <select name="category" required>
-                            <option value="">-- Choisir --</option>
-                            <option value="precompose">Précomposé</option>
-                            <option value="custom_complet">Custom complet</option>
-                            <option value="custom">Custom</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>URL de l'image *</label>
-                    <input type="url" name="image" placeholder="https://..." required>
-                </div>
-                <div class="form-group">
-                    <label>Description *</label>
-                    <textarea name="description" placeholder="Décrivez le waffle..." required></textarea>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Prix *</label>
-                        <input type="text" name="price" placeholder="ex : 4.50 €" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Note (0 à 5)</label>
-                        <input type="number" name="rating" step="0.1" min="0" max="5" value="4.5">
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Frais de livraison</label>
-                        <input type="text" name="delivery" placeholder="Frais de livraison : 0.99 €">
-                    </div>
-                    <div class="form-group">
-                        <label>Délai</label>
-                        <input type="text" name="time" placeholder="15-25 min">
-                    </div>
-                </div>
-                <button type="submit" class="save-btn">➕ Ajouter le waffle</button>
-            </form>
-        </div>
-
         {# ─── Section Admin : Ajouter une gaufre ─── #}
+        {% if is_granted('ROLE_ADMIN') %}
         <div class="admin-section">
             <h2 class="section-title">🧇 Ajouter une gaufre <span class="badge-admin">Admin</span></h2>
             <form method="POST" action="{{ path('app_profil') }}">
@@ -419,59 +366,6 @@
         </div>
         {% endif %}
 
-        
-        {# ─── Section Admin : Ajouter une Offre ─── #}
-        <div class="admin-section">
-            <h2 class="section-title">🎁 Ajouter une offre/pack <span class="badge-admin">Admin</span></h2>
-            <form method="POST" action="{{ path('app_profil') }}">
-                <input type="hidden" name="action" value="add_offer">
-                <div class="row">
-                    <div class="form-group">
-                        <label>Titre de l'offre *</label>
-                        <input type="text" name="title" placeholder="ex : Pack Famille" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Thème couleur *</label>
-                        <select name="theme" required>
-                            <option value="">-- Choisir --</option>
-                            <option value="orange">🍊 Orange (par défaut)</option>
-                            <option value="green">🍏 Vert (Pack/Famille)</option>
-                            <option value="pink">🍓 Rose (Goûter/Sucré)</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Description (Aperçu) *</label>
-                    <textarea name="description" rows="2" placeholder="Ex : 4 Gaufres Salées + 4 Desserts..." required style="width:100%; border:1px solid #ccc; border-radius:8px; padding:12px;"></textarea>
-                </div>
-
-                <div class="row">
-                    <div class="form-group">
-                        <label>Prix affiché *</label>
-                        <input type="text" name="price_display" placeholder="ex : 39.00 €" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Texte secondaire / Ancien prix</label>
-                        <input type="text" name="sub_display" placeholder="ex : 52.00 €">
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="form-group">
-                        <label>Émoji / Icône *</label>
-                        <input type="text" name="icon" placeholder="ex : 👨‍👩‍👧‍👦" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Texte du bouton *</label>
-                        <input type="text" name="button_text" placeholder="ex : Ajouter au panier" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="save-btn">➕ Ajouter l'offre</button>
-            </form>
-        </div>
-
         {# ─── Zone danger ─── #}
         <div class="danger-zone">
             <h2 class="section-title">⚠️ Zone de danger</h2>
@@ -482,14 +376,7 @@
 
     <script>
         // Thème
-        const toggle = document.getElementById('theme-toggle');
-        const theme = localStorage.getItem('theme') || 'light';
-        if (theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); toggle.textContent = '☀️'; }
-        toggle.addEventListener('click', () => {
-            const t = document.documentElement.getAttribute('data-theme');
-            if (t === 'dark') { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); toggle.textContent = '🌙'; }
-            else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); toggle.textContent = '☀️'; }
-        });
+
 
         // Auto-submit quand une photo est choisie
         document.getElementById('photo-input').addEventListener('change', function() {

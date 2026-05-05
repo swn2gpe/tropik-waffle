@@ -4,290 +4,440 @@
     <meta charset="UTF-8">
     <title>Écran Cuisine - Tropik Waffle</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Refresh automatique toutes les 15 secondes -->
-    <meta http-equiv="refresh" content="15">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-display:swap; }
+    </style>
+    <style>
         :root {
-            --bg-color: #121212;
-            --text-main: #ffffff;
-            --text-muted: #a0a0a0;
-            --bg-muted: #222222;
-            --accent-orange: #FB8500;
-            --border-color: #333333;
-            --btn-prep: #3498db;
-            --btn-ready: #2ecc71;
-            --btn-cancel: #e74c3c;
+            --bg:        #0d0d0f;
+            --bg-card:   #1a1a1f;
+            --bg-hover:  #222228;
+            --border:    rgba(255,255,255,0.07);
+            --text:      #f0ece6;
+            --text-muted:#7a7a8a;
+            --orange:    #e67e22;
+            --blue:      #3b9edd;
+            --green:     #2ecc71;
+            --red:       #e74c3c;
+            --accent:    #c9622a;
         }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Manrope',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:20px 24px; }
 
-        body { 
-            font-family: 'Manrope', sans-serif; 
-            background-color: var(--bg-color); 
-            color: var(--text-main);
-            margin: 0; 
-            padding: 20px; 
-            min-height: 100vh;
+        /* ── HEADER ── */
+        .header {
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:22px; padding-bottom:18px;
+            border-bottom:1px solid var(--border);
         }
-
-        .header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 30px; 
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
+        .header-left { display:flex; align-items:center; gap:14px; }
+        .header-title { font-family:'SaintRegus',sans-serif; font-size:1.9rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+        .header-title span { color:var(--accent); }
+        .live-pill {
+            display:flex; align-items:center; gap:6px;
+            background:rgba(46,204,113,0.12); border:1px solid rgba(46,204,113,0.25);
+            padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:700; color:var(--green);
         }
+        .live-dot { width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse-dot 1.5s infinite; }
+        @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.7);} }
 
-        h1 { 
-            color: var(--text-main); 
-            margin: 0; 
-            font-weight: 800;
-            font-size: 2rem;
-        }
-
-        h1 span {
-            color: var(--accent-orange);
-        }
-
+        .header-right { display:flex; align-items:center; gap:16px; }
+        .clock { font-size:1.5rem; font-weight:800; color:var(--text); letter-spacing:2px; font-variant-numeric:tabular-nums; }
         .btn-back {
-            background-color: var(--bg-muted);
-            color: var(--text-main);
-            padding: 10px 20px;
-            border-radius: 20px;
-            text-decoration: none;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.2s, transform 0.1s;
-            border: 1px solid var(--border-color);
+            background:var(--bg-card); color:var(--text-muted);
+            padding:9px 18px; border-radius:10px; text-decoration:none;
+            font-size:0.85rem; font-weight:700; border:1px solid var(--border);
+            transition:all 0.2s;
         }
+        .btn-back:hover { color:var(--text); border-color:rgba(255,255,255,0.15); }
 
-        .btn-back:hover {
-            background-color: #333;
-            transform: scale(1.02);
+        /* ── STATS ── */
+        .stats-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+        .stat-card {
+            background:var(--bg-card); border:1px solid var(--border); border-radius:14px;
+            padding:16px 20px; display:flex; align-items:center; gap:14px;
         }
+        .stat-icon { font-size:1.6rem; width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .si-wait  { background:rgba(230,126,34,0.12); }
+        .si-prep  { background:rgba(59,158,221,0.12); }
+        .si-done  { background:rgba(46,204,113,0.12); }
+        .si-rev   { background:rgba(201,98,42,0.12); }
+        .stat-info { display:flex; flex-direction:column; gap:2px; }
+        .stat-value { font-family:'SaintRegus',sans-serif; font-size:1.6rem; font-weight:600; line-height:1; }
+        .stat-label { font-size:0.75rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+        .sv-wait { color:var(--orange); }
+        .sv-prep { color:var(--blue); }
+        .sv-done { color:var(--green); }
+        .sv-rev  { color:var(--accent); }
 
-        .kanban { 
-            display: flex; 
-            gap: 25px; 
-            align-items: flex-start;
-            flex-wrap: wrap;
+        /* ── KANBAN ── */
+        .kanban { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start; }
+        .column {
+            background:var(--bg-card); border:1px solid var(--border); border-radius:16px;
+            padding:18px; min-height:72vh;
         }
-
-        .column { 
-            flex: 1; 
-            min-width: 320px;
-            background-color: #18181b; 
-            border: 1px solid var(--border-color);
-            border-radius: 16px; 
-            padding: 24px; 
-            min-height: 80vh; 
+        .col-head {
+            display:flex; align-items:center; justify-content:space-between;
+            padding-bottom:14px; margin-bottom:16px;
+            border-bottom:2px solid;
         }
-
-        .column h2 { 
-            text-align: center; 
-            padding-bottom: 15px; 
-            margin-top: 0; 
-            font-weight: 800;
-            font-size: 1.4rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 25px;
+        .col-head-left { display:flex; align-items:center; gap:10px; font-family:'SaintRegus',sans-serif; font-size:1.1rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+        .col-wait .col-head { border-color:rgba(230,126,34,0.35); }
+        .col-wait .col-head-left { color:var(--orange); }
+        .col-prep .col-head { border-color:rgba(59,158,221,0.35); }
+        .col-prep .col-head-left { color:var(--blue); }
+        .col-ready .col-head { border-color:rgba(46,204,113,0.35); }
+        .col-ready .col-head-left { color:var(--green); }
+        .count-badge {
+            font-size:0.8rem; font-weight:800; padding:2px 10px; border-radius:20px;
+            font-family:'Manrope',sans-serif;
         }
+        .col-wait .count-badge { background:rgba(230,126,34,0.15); color:var(--orange); }
+        .col-prep .count-badge { background:rgba(59,158,221,0.15); color:var(--blue); }
+        .col-ready .count-badge { background:rgba(46,204,113,0.15); color:var(--green); }
 
-        .col-waiting { color: var(--accent-orange); border-bottom: 2px solid var(--border-color); }
-        .col-prep { color: var(--btn-prep); border-bottom: 2px solid var(--border-color); }
+        .empty-col { text-align:center; color:var(--text-muted); font-size:0.9rem; padding:50px 10px; font-style:italic; }
 
-        .order-card { 
-            background-color: var(--bg-muted); 
-            border-radius: 14px; 
-            padding: 20px; 
-            margin-bottom: 20px; 
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            border-left: 5px solid var(--accent-orange);
-            transition: transform 0.2s;
+        /* ── CARDS ── */
+        .order-card {
+            background:var(--bg-hover); border-radius:12px; padding:16px;
+            margin-bottom:14px; border-left:4px solid var(--orange);
+            animation:slideIn 0.35s ease-out; transition:transform 0.15s, box-shadow 0.15s;
         }
+        .order-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.4); }
+        .order-card.card-prep { border-left-color:var(--blue); }
+        .order-card.card-ready { border-left-color:var(--green); }
+        .order-card.urgent { border-left-color:var(--red); animation:slideIn 0.35s ease-out, urgentPulse 2s infinite; }
+        @keyframes urgentPulse { 0%,100%{box-shadow:none;} 50%{box-shadow:0 0 16px rgba(231,76,60,0.35);} }
+        @keyframes slideIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
 
-        .order-card:hover {
-            transform: translateY(-3px);
+        .card-top {
+            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+            gap:6px; margin-bottom:12px; padding-bottom:10px;
+            border-bottom:1px solid var(--border);
         }
+        .card-id { font-weight:800; font-size:1rem; }
+        .card-time { font-size:0.8rem; color:var(--text-muted); }
 
-        .card-prep {
-            border-left: 5px solid var(--btn-prep);
+        .badge { padding:3px 9px; border-radius:8px; font-size:0.72rem; font-weight:800; text-transform:uppercase; }
+        .badge-paid   { background:rgba(46,204,113,0.12); color:var(--green); }
+        .badge-unpaid { background:rgba(231,76,60,0.12); color:var(--red); }
+        .badge-mode   { background:rgba(255,255,255,0.07); color:var(--text-muted); }
+
+        .timer-chip { font-size:0.78rem; font-weight:700; padding:3px 9px; border-radius:8px; }
+        .timer-green  { background:rgba(46,204,113,0.12); color:var(--green); }
+        .timer-orange { background:rgba(230,126,34,0.12); color:var(--orange); }
+        .timer-red    { background:rgba(231,76,60,0.12); color:var(--red); }
+
+        .order-items { list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+        .order-items li {
+            background:rgba(255,255,255,0.04); border-radius:8px;
+            padding:10px 12px; border-left:3px solid rgba(255,255,255,0.1);
         }
+        .item-name { font-weight:700; font-size:0.95rem; margin-bottom:3px; }
+        .item-extra  { font-size:0.82rem; color:var(--green); margin-top:2px; }
+        .item-remove { font-size:0.82rem; color:var(--red); margin-top:2px; }
 
-        .order-header { 
-            display: flex; 
-            justify-content: space-between; 
-            font-weight: 800; 
-            font-size: 1.15rem;
-            margin-bottom: 15px; 
-            padding-bottom: 12px;
-            border-bottom: 1px dashed var(--border-color);
+        .card-note {
+            background:rgba(230,126,34,0.08); border:1px solid rgba(230,126,34,0.2);
+            border-radius:8px; padding:8px 10px; font-size:0.82rem; color:var(--orange);
+            margin-bottom:12px; display:flex; gap:6px; align-items:flex-start;
         }
+        .card-total { font-size:0.82rem; color:var(--text-muted); text-align:right; margin-bottom:10px; }
+        .card-total strong { color:var(--text); }
 
-        .order-mode { 
-            background: #ffffff; 
-            color: #000000; 
-            padding: 4px 12px; 
-            border-radius: 20px; 
-            font-size: 0.85rem;
-            font-weight: 800;
-            text-transform: uppercase;
+        .actions { display:flex; gap:8px; }
+        .btn {
+            flex:1; padding:11px; border:none; border-radius:9px; cursor:pointer;
+            font-weight:800; font-size:0.88rem; color:#fff; text-align:center;
+            text-decoration:none; font-family:inherit;
+            transition:filter 0.15s, transform 0.1s;
         }
-
-        .order-items { 
-            list-style: none; 
-            padding: 0; 
-            margin: 0; 
-            font-size: 1.05rem; 
+        .btn:hover { filter:brightness(1.15); transform:scale(1.02); }
+        .btn:active { transform:scale(0.97); }
+        .btn-prep  { background:var(--blue); }
+        .btn-ready { background:var(--green); }
+        .btn-done  { background:var(--accent); }
+        .btn-cancel {
+            flex:0 0 44px; background:rgba(231,76,60,0.1); color:var(--red);
+            border:1.5px solid rgba(231,76,60,0.3); border-radius:9px;
+            display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+            cursor:pointer; transition:all 0.15s;
         }
+        .btn-cancel:hover { background:var(--red); color:#fff; }
 
-        .order-items li { 
-            margin-bottom: 12px; 
-            background: #2a2a2a;
-            padding: 12px;
-            border-radius: 10px;
-            border-left: 3px solid #555;
+        /* ── TOAST ── */
+        .notif-toast {
+            position:fixed; top:20px; right:20px; z-index:9999;
+            background:var(--bg-card); color:var(--text);
+            padding:14px 20px; border-radius:12px; font-weight:700; font-size:0.95rem;
+            box-shadow:0 8px 30px rgba(0,0,0,0.5); border-left:4px solid var(--orange);
+            transform:translateX(130%); transition:transform 0.4s cubic-bezier(.68,-.55,.27,1.55);
+            max-width:300px;
         }
+        .notif-toast.show { transform:translateX(0); }
 
-        .order-items strong {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 1.1rem;
-            color: #fff;
+        @media (max-width:900px) {
+            .kanban { grid-template-columns:1fr; }
+            .stats-bar { grid-template-columns:repeat(2,1fr); }
+            .column { min-height:auto; }
         }
-
-        .order-items small {
-            display: block;
-            margin-top: 4px;
-            font-size: 0.95rem;
-            font-weight: 600;
-        }
-
-        .item-plus { color: var(--btn-ready); }
-        .item-minus { color: var(--btn-cancel); }
-
-        .actions { 
-            margin-top: 20px; 
-            display: flex; 
-            gap: 12px; 
-        }
-
-        .btn { 
-            flex: 1; 
-            padding: 14px; 
-            border: none; 
-            border-radius: 10px; 
-            cursor: pointer; 
-            font-weight: 800; 
-            font-size: 1rem;
-            color: #fff; 
-            text-align: center; 
-            text-decoration: none; 
-            transition: filter 0.2s, transform 0.1s;
-        }
-
-        .btn:hover { filter: brightness(1.1); transform: scale(1.02); }
-        .btn:active { transform: scale(0.98); }
-        
-        .btn-prep { background: var(--btn-prep); }
-        .btn-ready { background: var(--btn-ready); }
-        
-        .btn-cancel { 
-            background: rgba(231, 76, 60, 0.1);
-            color: var(--btn-cancel);
-            border: 2px solid var(--btn-cancel);
-            flex: 0 0 54px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            padding: 0;
-        }
-        .btn-cancel:hover {
-            background: var(--btn-cancel);
-            color: #fff;
-        }
-
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>👨‍🍳 Écran <span>Cuisine</span></h1>
-        <a href="{{ path('app_root') }}" class="btn-back">
-            🏠 <span>Retour au site</span>
-        </a>
+<div id="notifToast" class="notif-toast">🔔 Nouvelle commande !</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <h1 class="header-title">👨‍🍳 Écran <span>Cuisine</span></h1>
+        <div class="live-pill"><div class="live-dot"></div> LIVE</div>
     </div>
+    <div class="header-right">
+        <div class="clock" id="clock">--:--:--</div>
+        <a href="{{ path('app_root') }}" class="btn-back">🏠 Retour au site</a>
+    </div>
+</div>
 
-    <div class="kanban">
-        <!-- Colonne En attente -->
-        <div class="column">
-            <h2 class="col-waiting">📋 En attente</h2>
-            {% for order in orders %}
-                {% if order.status == 'En attente' %}
-                    <div class="order-card">
-                        <div class="order-header">
-                            <span>#{{ order.id }} - {{ order.createdAt|date('H:i') }}</span>
-                            <span class="order-mode">{{ order.mode }}</span>
-                        </div>
-                        <ul class="order-items">
-                            {% for item in order.items %}
-                                <li>
-                                    <strong>{{ item.quantity }}x {{ item.productName }}</strong>
-                                    {% if item.extras %}
-                                        <small class="item-plus"><b>+</b> {% for ext in item.extras %}{{ ext.name }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
-                                    {% endif %}
-                                    {% if item.removed %}
-                                        <small class="item-minus"><b>-</b> Sans {% for rem in item.removed %}{{ rem }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <div class="actions">
-                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'En préparation'}) }}" class="btn btn-prep">Commencer 🍳</a>
-                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'Annulée'}) }}" class="btn btn-cancel" onclick="return confirm('Annuler cette commande ?')" title="Annuler">✖</a>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endfor %}
-        </div>
-
-        <!-- Colonne En préparation -->
-        <div class="column">
-            <h2 class="col-prep">🔥 En préparation</h2>
-            {% for order in orders %}
-                {% if order.status == 'En préparation' %}
-                    <div class="order-card card-prep">
-                        <div class="order-header">
-                            <span>#{{ order.id }} - {{ order.createdAt|date('H:i') }}</span>
-                            <span class="order-mode" style="background:var(--btn-prep); color:#fff; border:none;">{{ order.mode }}</span>
-                        </div>
-                        <ul class="order-items">
-                            {% for item in order.items %}
-                                <li>
-                                    <strong>{{ item.quantity }}x {{ item.productName }}</strong>
-                                    {% if item.extras %}
-                                        <small class="item-plus"><b>+</b> {% for ext in item.extras %}{{ ext.name }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
-                                    {% endif %}
-                                    {% if item.removed %}
-                                        <small class="item-minus"><b>-</b> Sans {% for rem in item.removed %}{{ rem }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <div class="actions">
-                            <a href="{{ path('app_kitchen_update_status', {id: order.id, status: 'Prête'}) }}" class="btn btn-ready">Commande Prête ✔️</a>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endfor %}
+<!-- STATS -->
+<div class="stats-bar">
+    <div class="stat-card">
+        <div class="stat-icon si-wait">📋</div>
+        <div class="stat-info">
+            <span class="stat-value sv-wait" id="statWaiting">0</span>
+            <span class="stat-label">En attente</span>
         </div>
     </div>
+    <div class="stat-card">
+        <div class="stat-icon si-prep">🍳</div>
+        <div class="stat-info">
+            <span class="stat-value sv-prep" id="statPrep">0</span>
+            <span class="stat-label">En préparation</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon si-done">✅</div>
+        <div class="stat-info">
+            <span class="stat-value sv-done" id="statDone">0</span>
+            <span class="stat-label">Terminées aujourd'hui</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon si-rev">💶</div>
+        <div class="stat-info">
+            <span class="stat-value sv-rev" id="statRevenue">0 €</span>
+            <span class="stat-label">CA du jour</span>
+        </div>
+    </div>
+</div>
 
+<!-- KANBAN -->
+<div class="kanban">
+    <div class="column col-wait" id="colWaiting">
+        <div class="col-head">
+            <div class="col-head-left">📋 En attente</div>
+            <span class="count-badge" id="countWaiting">0</span>
+        </div>
+        <div id="listWaiting"><div class="empty-col">Aucune commande en attente</div></div>
+    </div>
+    <div class="column col-prep" id="colPrep">
+        <div class="col-head">
+            <div class="col-head-left">🔥 En préparation</div>
+            <span class="count-badge" id="countPrep">0</span>
+        </div>
+        <div id="listPrep"><div class="empty-col">Rien en préparation</div></div>
+    </div>
+    <div class="column col-ready" id="colReady">
+        <div class="col-head">
+            <div class="col-head-left">✅ Prête</div>
+            <span class="count-badge" id="countReady">0</span>
+        </div>
+        <div id="listReady"><div class="empty-col">Aucune commande prête</div></div>
+    </div>
+</div>
+
+<script>
+const API_URL = '/cuisine/api/orders';
+let knownOrderIds = new Set();
+let firstLoad = true;
+// Store createdAt timestamps for live timer updates
+let orderTimestamps = {};
+
+// ── Horloge live ──
+function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Son notification ──
+function playNotifSound() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.12);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.24);
+        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.6);
+    } catch(e) {}
+}
+
+function showToast(msg, color) {
+    const t = document.getElementById('notifToast');
+    t.textContent = msg;
+    t.style.borderLeftColor = color || 'var(--orange)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Timer ──
+function getTimerInfo(createdAt) {
+    const diff = Math.floor((Date.now() - new Date(createdAt).getTime()) / 1000);
+    const mins = Math.floor(diff / 60);
+    const secs = diff % 60;
+    let label;
+    if (diff < 60) label = `${diff}s`;
+    else if (mins < 60) label = `${mins}m ${String(secs).padStart(2,'0')}s`;
+    else label = `${Math.floor(mins/60)}h ${mins%60}m`;
+    const cls = mins < 5 ? 'timer-green' : mins < 10 ? 'timer-orange' : 'timer-red';
+    return { label, cls, mins };
+}
+
+// ── Mise à jour live des timers (sans rechargement API) ──
+function refreshTimers() {
+    document.querySelectorAll('[data-created]').forEach(el => {
+        const createdAt = el.dataset.created;
+        const info = getTimerInfo(createdAt);
+        el.textContent = `⏱ ${info.label}`;
+        el.className = `timer-chip ${info.cls}`;
+        // Urgent: ajouter classe si ≥ 10min
+        const card = el.closest('.order-card');
+        if (card && info.mins >= 10 && !card.classList.contains('urgent')) {
+            card.classList.add('urgent');
+        }
+    });
+}
+setInterval(refreshTimers, 1000);
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ── Carte ──
+function buildCard(order) {
+    const timer = getTimerInfo(order.createdAt);
+    let cardClass = 'order-card';
+    if (order.status === 'En préparation') cardClass += ' card-prep';
+    else if (order.status === 'Prête') cardClass += ' card-ready';
+    if (timer.mins >= 10) cardClass += ' urgent';
+
+    let itemsHtml = order.items.map(item => {
+        const extras  = item.extras && item.extras.length  ? `<div class="item-extra">+ ${item.extras.map(esc).join(', ')}</div>` : '';
+        const removed = item.removed && item.removed.length ? `<div class="item-remove">− Sans ${item.removed.map(esc).join(', ')}</div>` : '';
+        return `<li><div class="item-name">${item.quantity}× ${esc(item.productName)}</div>${extras}${removed}</li>`;
+    }).join('');
+
+    const modeIcon = order.mode === 'livraison' ? '🛵' : order.mode === 'emporter' ? '🥡' : '🍽️';
+    const noteHtml = order.note ? `<div class="card-note">📝 <span>${esc(order.note)}</span></div>` : '';
+    const paidBadge = order.isPaid
+        ? '<span class="badge badge-paid">💳 Payée</span>'
+        : '<span class="badge badge-unpaid">⏳ Impayée</span>';
+
+    let actionsHtml = '';
+    if (order.status === 'En attente') {
+        actionsHtml = `
+            <button onclick="updateStatus(${order.id},'En préparation')" class="btn btn-prep">Commencer 🍳</button>
+            <button onclick="if(confirm('Annuler #${order.id} ?')) updateStatus(${order.id},'Annulée')" class="btn-cancel" title="Annuler">✕</button>`;
+    } else if (order.status === 'En préparation') {
+        actionsHtml = `<button onclick="updateStatus(${order.id},'Prête')" class="btn btn-ready">Prête ✔</button>`;
+    } else if (order.status === 'Prête') {
+        actionsHtml = `<button onclick="updateStatus(${order.id},'Terminée')" class="btn btn-done">Servie 🎉</button>`;
+    }
+
+    return `
+    <div class="${cardClass}" id="card-${order.id}">
+        <div class="card-top">
+            <span class="card-id">#${order.id}</span>
+            <span class="card-time">${order.createdAtTime}</span>
+            ${paidBadge}
+            <span class="badge badge-mode">${modeIcon} ${esc(order.mode)}</span>
+            <span class="timer-chip ${timer.cls}" data-created="${order.createdAt}">⏱ ${timer.label}</span>
+        </div>
+        <ul class="order-items">${itemsHtml}</ul>
+        ${noteHtml}
+        <div class="card-total">Total : <strong>${parseFloat(order.total).toFixed(2).replace('.',',')} €</strong></div>
+        <div class="actions">${actionsHtml}</div>
+    </div>`;
+}
+
+// ── Mise à jour statut ──
+async function updateStatus(id, status) {
+    try {
+        await fetch(`/cuisine/status/${id}/${encodeURIComponent(status)}`);
+        const msg = status === 'En préparation' ? '🍳 Préparation démarrée'
+                  : status === 'Prête'          ? '✅ Commande prête !'
+                  : status === 'Terminée'        ? '🎉 Commande servie'
+                  : '❌ Commande annulée';
+        const col = status === 'Prête' || status === 'Terminée' ? 'var(--green)'
+                  : status === 'Annulée' ? 'var(--red)' : 'var(--blue)';
+        showToast(msg, col);
+        await loadOrders();
+    } catch(e) { console.error(e); }
+}
+
+// ── Chargement ──
+async function loadOrders() {
+    try {
+        const resp = await fetch(API_URL);
+        const data = await resp.json();
+        const waiting = data.orders.filter(o => o.status === 'En attente');
+        const prep    = data.orders.filter(o => o.status === 'En préparation');
+        const ready   = data.orders.filter(o => o.status === 'Prête');
+
+        if (!firstLoad) {
+            for (const o of data.orders) {
+                if (!knownOrderIds.has(o.id)) {
+                    playNotifSound();
+                    showToast(`🔔 Nouvelle commande #${o.id}`, 'var(--orange)');
+                    break;
+                }
+            }
+        }
+        knownOrderIds = new Set(data.orders.map(o => o.id));
+        firstLoad = false;
+
+        const render = (list, el, empty) => {
+            document.getElementById(el).innerHTML = list.length
+                ? list.map(buildCard).join('')
+                : `<div class="empty-col">${empty}</div>`;
+        };
+        render(waiting, 'listWaiting', 'Aucune commande en attente');
+        render(prep,    'listPrep',    'Rien en préparation');
+        render(ready,   'listReady',   'Aucune commande prête');
+
+        document.getElementById('countWaiting').textContent = waiting.length;
+        document.getElementById('countPrep').textContent    = prep.length;
+        document.getElementById('countReady').textContent   = ready.length;
+
+        document.getElementById('statWaiting').textContent = waiting.length;
+        document.getElementById('statPrep').textContent    = prep.length;
+        document.getElementById('statDone').textContent    = data.stats.completedToday;
+        document.getElementById('statRevenue').textContent = parseFloat(data.stats.revenueToday).toFixed(2).replace('.',',') + ' €';
+
+    } catch(e) { console.error('Erreur chargement:', e); }
+}
+
+loadOrders();
+setInterval(loadOrders, 8000);
+</script>
 </body>
 </html>

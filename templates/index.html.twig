@@ -1,436 +1,374 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ titre }}</title>
-    <!-- Police Moderne: Fredoka One (Titre style Fun/Food) & Manrope (Texte clean) -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+
         :root {
-            /* Palette extraite de l'image Tropik Waffle */
-            --bg-cream: #FFF8F0;      /* Fond crème très clair */
-            --primary-yellow: #FFB703; /* Jaune soleil logo */
-            --primary-orange: #FB8500; /* Orange coucher de soleil */
-            --accent-green: #38b000;   /* Vert palmier */
-            --accent-teal: #00b4d8;    /* Bleu lagon */
-            --text-dark: #2D3436;      /* Noir doux */
-            --text-gray: #636E72;      /* Gris texte */
-            
-            --card-shadow: 0 20px 40px rgba(251, 133, 0, 0.15); /* Ombre teintée orange */
+            --bg-color: #FDFAF6;
+            --bg-surface: #FFFFFF;
+            --text-main: #3D2415;
+            --text-secondary: #6B4F3A;
+            --text-muted: #9C8570;
+            --bg-muted: #F7F0E8;
+            --accent-orange: #D4942A;
+            --accent-hover: #B87E20;
+            --accent-light: #FFF6E8;
+            --accent-dark: #6B3810;
+            --border-color: #EDE3D8;
+            --btn-bg: #3D2415;
+            --btn-text: #FFFFFF;
+            --header-height: 72px;
+            --font-display: 'SaintRegus', 'Manrope', sans-serif;
+            --shadow-xs: 0 1px 2px rgba(61,36,21,0.04);
+            --shadow-sm: 0 1px 3px rgba(61,36,21,0.05), 0 4px 12px rgba(61,36,21,0.03);
+            --shadow-md: 0 2px 4px rgba(61,36,21,0.04), 0 8px 24px rgba(61,36,21,0.06);
+            --shadow-lg: 0 4px 8px rgba(61,36,21,0.04), 0 16px 40px rgba(61,36,21,0.08);
+            --shadow-xl: 0 8px 16px rgba(61,36,21,0.06), 0 24px 64px rgba(61,36,21,0.12);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #161008; --bg-surface: #1E160E;
+            --text-main: #F2E6D6; --text-secondary: #C8B49E; --text-muted: #8A7560;
+            --bg-muted: #241A10; --accent-orange: #E8A838; --accent-hover: #F0B850;
+            --accent-light: #2A1E10; --accent-dark: #E8A838;
+            --border-color: #342618; --btn-bg: #E8A838; --btn-text: #161008;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        body { font-family: 'Manrope', sans-serif; background: var(--bg-color); color: var(--text-main); -webkit-font-smoothing: antialiased; transition: background-color 0.4s, color 0.4s; line-height: 1.5; }
 
-        body {
-            font-family: 'Manrope', sans-serif;
-            background-color: var(--bg-cream);
-            color: var(--text-dark);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
+        /* ── WAFFLE LOADER ── */
+        #page-loader { position:fixed; inset:0; background:var(--bg-color); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 0.6s ease; }
+        .waffle-wrapper { position:relative; width:110px; height:110px; }
+        .waffle { width:100%; height:100%; background:#f4b860; border-radius:15px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px; box-shadow:4px 4px 0 #c2883a; transform:scale(0) rotate(-10deg); opacity:0; transition:all 0.6s cubic-bezier(0.175,0.885,0.32,1.275); }
+        .waffle.animate-pop { transform:scale(1) rotate(0deg); opacity:1; }
+        .waffle-hole { background:#da9840; border-radius:4px; box-shadow:inset 2px 2px 0 #b8792c; }
+        .syrup { position:absolute; top:-10px; left:15px; right:15px; height:0; background:#d97706; border-radius:15px 15px 25px 25px; z-index:2; opacity:0; transition:height 0.8s ease-in-out, opacity 0.3s; }
+        .syrup.animate-pour { height:60px; opacity:0.9; }
+        .drip { position:absolute; bottom:0; width:12px; height:0; background:inherit; border-radius:10px; transition:height 0.8s ease-in; }
+        .drip-1 { left:15%; } .drip-2 { left:45%; } .drip-3 { right:15%; }
+        .syrup.animate-pour .drip-1 { height:25px; bottom:-20px; transition-delay:0.4s; }
+        .syrup.animate-pour .drip-2 { height:45px; bottom:-35px; transition-delay:0.2s; }
+        .syrup.animate-pour .drip-3 { height:15px; bottom:-10px; transition-delay:0.6s; }
+        .loader-text { margin-top:30px; font-family:var(--font-display); font-size:1rem; letter-spacing:6px; color:var(--accent-orange); animation:pulse-text 1.5s infinite; }
+        @keyframes pulse-text { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
 
-        /* Navbar minimaliste */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 2rem 5%;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
+        /* ── HEADER (identique au menu) ── */
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 32px; height: var(--header-height);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0;
+            background: rgba(253,250,246,0.82);
+            backdrop-filter: blur(20px) saturate(1.8);
+            -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            z-index: 200; transition: background-color 0.4s, border-color 0.4s;
         }
+        [data-theme="dark"] header { background: rgba(22,16,8,0.82); }
+        .logo { font-family: var(--font-display); font-size: 24px; font-weight: 800; text-decoration: none; color: var(--text-main); white-space: nowrap; letter-spacing: 1.5px; transition: opacity 0.2s; }
+        .logo:hover { opacity: 0.8; }
+        .logo span { color: var(--accent-orange); }
+        .header-search {
+            display: flex; align-items: center; background: var(--bg-muted);
+            border-radius: 14px; padding: 0 18px; gap: 10px; flex: 1;
+            max-width: 460px; margin: 0 32px; border: 1.5px solid transparent;
+            transition: all 0.3s var(--ease-out);
+        }
+        .header-search:focus-within { border-color: var(--accent-orange); background: var(--bg-surface); box-shadow: 0 0 0 4px rgba(212,148,42,0.1); }
+        .header-search .search-icon { font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
+        .header-search input { background: none; border: none; outline: none; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--text-main); padding: 12px 0; width: 100%; }
+        .header-search input::placeholder { color: var(--text-muted); }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .badge-fidelity {
+            display: flex; align-items: center; gap: 6px;
+            background: linear-gradient(135deg, var(--accent-orange), #B87E20);
+            color: #fff; padding: 8px 16px; border-radius: 12px;
+            font-size: 13px; font-weight: 800; white-space: nowrap; text-decoration: none;
+            transition: transform 0.2s var(--ease-spring), box-shadow 0.2s; box-shadow: var(--shadow-sm);
+        }
+        .badge-fidelity:hover { transform: translateY(-1px) scale(1.02); box-shadow: var(--shadow-md); }
+        .notif-btn {
+            position: relative; background: var(--bg-muted); border: 1px solid var(--border-color);
+            border-radius: 12px; width: 42px; height: 42px; font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s var(--ease-out);
+        }
+        .notif-btn:hover { background: var(--border-color); transform: translateY(-1px); }
+        .theme-toggle {
+            background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 12px;
+            width: 42px; height: 42px; font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s var(--ease-out);
+        }
+        .theme-toggle:hover { background: var(--border-color); transform: translateY(-1px); }
+        .header-btn {
+            background: var(--bg-muted); color: var(--text-main); padding: 10px 20px; border-radius: 12px;
+            text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid var(--border-color);
+            cursor: pointer; font-family: inherit; transition: all 0.2s var(--ease-out); white-space: nowrap;
+        }
+        .header-btn:hover { background: var(--border-color); transform: translateY(-1px); }
+        .cart-btn {
+            background: var(--btn-bg); color: var(--btn-text); padding: 10px 20px; border-radius: 12px;
+            text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap;
+            transition: all 0.2s var(--ease-out); box-shadow: var(--shadow-sm);
+        }
+        .cart-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); opacity: 0.92; }
 
-        .logo {
-            font-family: 'Fredoka One', cursive;
-            font-size: 1.5rem;
-            color: var(--primary-orange);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        /* ── HERO ── */
+        .hero { display: flex; align-items: center; justify-content: space-between; padding: 5rem 5% 3.5rem; max-width: 1280px; margin: 0 auto; gap: 48px; }
+        .hero-content { flex: 1; max-width: 580px; }
+        .tagline { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-light); color: var(--accent-orange); padding: 7px 16px; border-radius: 8px; font-weight: 700; font-size: .8rem; margin-bottom: 1.5rem; letter-spacing: .5px; }
+        .hero h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.2rem); line-height: 1.05; margin-bottom: 1.2rem; color: var(--text-main); text-transform: uppercase; letter-spacing: 1px; }
+        .hero h1 .highlight { color: var(--accent-orange); }
+        .hero-desc { font-size: 1rem; color: var(--text-muted); line-height: 1.75; margin-bottom: 2rem; max-width: 480px; }
+        .hero-cta { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .btn-hero { background: var(--btn-bg); color: var(--btn-text); padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: .95rem; box-shadow: var(--shadow-md); transition: all .2s var(--ease-out); display: inline-flex; align-items: center; gap: 8px; }
+        .btn-hero:hover { opacity: .85; transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .btn-ghost { color: var(--text-secondary); text-decoration: none; font-weight: 700; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; transition: color .2s; }
+        .btn-ghost:hover { color: var(--accent-orange); }
+        .hero-visual { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+        .hero-img { width: 420px; height: 420px; object-fit: cover; border-radius: 50%; box-shadow: var(--shadow-xl); }
+        .circle-bg { position: absolute; width: 480px; height: 480px; background: var(--accent-light); border-radius: 50%; z-index: -1; }
+        @media (max-width: 900px) { .hero { flex-direction: column; text-align: center; padding: 3rem 5% 2rem; } .hero-cta { justify-content: center; } .hero-visual { display: none; } }
 
-        .nav-links {
-            display: none; /* Simplifié pour l'exemple mobile-first */
-        }
-        
-        @media (min-width: 768px) {
-            .nav-links {
-                display: flex;
-                gap: 2rem;
-                font-weight: 700;
-                font-size: 0.9rem;
-            }
-            .nav-item {
-                text-decoration: none;
-                color: var(--text-dark);
-                transition: color 0.3s;
-            }
-            .nav-item:hover {
-                color: var(--primary-orange);
-            }
-        }
+        /* ── STATS ── */
+        .stats { display: flex; justify-content: center; gap: 3rem; padding: 2rem 5%; max-width: 860px; margin: 0 auto; flex-wrap: wrap; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+        .stat { text-align: center; }
+        .stat-num { font-family: var(--font-display); font-size: 1.8rem; color: var(--accent-orange); }
+        .stat-label { font-size: .75rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: .5px; text-transform: uppercase; }
 
-        /* Main Hero Section */
-        .hero {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 2rem 5%;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
-            position: relative;
-        }
+        /* ── SECTIONS ── */
+        .section { padding: 4rem 5%; max-width: 1280px; margin: 0 auto; }
+        .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 28px; }
+        .section-header h2 { font-family: var(--font-display); font-size: clamp(1.2rem, 2.5vw, 1.6rem); color: var(--text-main); text-transform: uppercase; letter-spacing: 1px; }
+        .section-header p { color: var(--text-muted); font-size: .85rem; }
 
-        .hero-content {
-            flex: 1;
-            max-width: 600px;
-            z-index: 2;
-        }
+        /* ── PRODUCT CARDS (identiques au menu) ── */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .product-card { background: var(--bg-surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); transition: transform .3s var(--ease-out), box-shadow .3s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .card-img-wrap { position: relative; overflow: hidden; }
+        .product-card img { width: 100%; height: 200px; object-fit: cover; display: block; transition: transform 0.4s var(--ease-out); }
+        .product-card:hover img { transform: scale(1.04); }
+        .card-fav { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(253,250,246,0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s; backdrop-filter: blur(4px); }
+        .card-fav:hover { transform: scale(1.15); background: white; }
+        .card-body { padding: 16px 18px 18px; }
+        .card-title { font-family: 'Manrope', sans-serif; font-size: .95rem; font-weight: 800; text-transform: none; letter-spacing: 0; margin-bottom: 4px; color: var(--text-main); }
+        .card-desc { font-size: .8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .card-price { font-weight: 800; font-size: 1.05rem; color: var(--accent-orange); }
+        .card-rating { font-size: .78rem; color: var(--accent-orange); font-weight: 700; }
+        .card-add { background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 10px; padding: 8px 16px; font-size: .8rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s var(--ease-out); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .card-add:hover { opacity: .85; transform: translateY(-1px); }
 
-        .tagline {
-            display: inline-block;
-            background: rgba(255, 183, 3, 0.2);
-            color: darken(var(--primary-orange), 10%);
-            padding: 8px 16px;
-            border-radius: 30px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
-            color: #d35400;
-        }
+        /* ── REVIEWS ── */
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .review-card { background: var(--bg-surface); border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); }
+        .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .review-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--btn-bg); display: flex; align-items: center; justify-content: center; color: var(--btn-text); font-weight: 800; font-size: .9rem; flex-shrink: 0; }
+        .review-name { font-weight: 700; font-size: .9rem; color: var(--text-main); }
+        .review-item-name { font-size: .75rem; color: var(--text-muted); }
+        .review-stars { color: var(--accent-orange); font-size: .95rem; margin-bottom: 8px; }
+        .review-text { font-size: .85rem; color: var(--text-secondary); line-height: 1.65; font-style: italic; }
 
-        h1 {
-            font-family: 'Fredoka One', cursive;
-            font-size: 4rem;
-            line-height: 1.1;
-            margin-bottom: 1.5rem;
-            color: var(--text-dark);
-        }
-        
-        h1 span.highlight {
-            color: var(--primary-orange);
-            position: relative;
-        }
-        
-        p.description {
-            font-size: 1.125rem;
-            color: var(--text-gray);
-            line-height: 1.7;
-            margin-bottom: 2.5rem;
-        }
+        /* ── CTA BANNER ── */
+        .cta-banner { background: var(--btn-bg); border-radius: 20px; padding: 56px 48px; text-align: center; color: var(--btn-text); }
+        .cta-banner h2 { font-family: var(--font-display); color: var(--btn-text); font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .cta-banner p { color: rgba(255,255,255,0.65); font-size: .95rem; margin-bottom: 28px; }
+        .btn-cta { background: var(--accent-orange); color: #fff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: .95rem; display: inline-flex; align-items: center; gap: 8px; transition: opacity .2s, transform .2s; }
+        .btn-cta:hover { opacity: .9; transform: translateY(-2px); }
 
-        .cta-group {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
+        /* ── FOOTER ── */
+        footer { text-align: center; padding: 2rem 5%; color: var(--text-muted); font-size: .82rem; border-top: 1px solid var(--border-color); }
+        footer a { color: var(--accent-orange); text-decoration: none; font-weight: 700; }
 
-        .btn-primary {
-            background-color: var(--text-dark);
-            color: white;
-            padding: 18px 36px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 700;
-            transition: transform 0.3s, box-shadow 0.3s;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            background-color: var(--primary-orange);
-            box-shadow: 0 15px 30px rgba(251, 133, 0, 0.3);
-        }
-
-        .btn-secondary {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-dark);
-            text-decoration: none;
-            font-weight: 700;
-            transition: color 0.3s;
-        }
-        
-        .btn-secondary:hover {
-            color: var(--primary-orange);
-        }
-
-        .icon-circle {
-            width: 40px;
-            height: 40px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        }
-
-        /* Hero Image Modern Composition */
-        .hero-visual {
-            flex: 1;
-            display: none;
-            position: relative;
-            height: 600px;
-            align-items: center;
-            justify-content: center;
-        }
-
-        @media (min-width: 900px) {
-            .hero-visual {
-                display: flex;
-            }
-        }
-
-        /* Image principale */
-        .main-dish-img {
-            position: relative;
-            z-index: 1;
-            width: 450px;
-            height: 450px; /* Hauteur fixe égale à la largeur pour un cercle parfait */
-            object-fit: cover; /* Cover pour remplir le cercle sans déformer l'image */
-            border-radius: 50%; /* Arrondi parfait */
-            filter: drop-shadow(0 20px 40px rgba(251, 133, 0, 0.25));
-        }
-
-        /* Cercle abstrait derrière */
-        .circle-bg {
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            background: linear-gradient(135deg, #fff0c7 0%, rgba(255,255,255,0) 70%);
-            border-radius: 50%;
-            z-index: 0;
-        }
-
-        /* Floating Cards */
-        .float-card {
-            position: absolute;
-            background: white;
-            padding: 15px 25px;
-            border-radius: 20px;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            z-index: 2;
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .card-top { top: 10%; right: 10%; animation-delay: 0s; }
-        .card-bottom { bottom: 15%; left: 0%; animation-delay: 2s; }
-
-        .float-card img {
-            width: 40px;
-            height: 40px;
-            object-fit: contain;
-        }
-        
-        .float-card-content h4 { font-size: 0.9rem; margin-bottom: 2px; }
-        .float-card-content span { font-size: 0.8rem; color: var(--primary-yellow); }
-
-        /* Pseudo-image centrale (simulation CSS) */
-        .main-dish-circle {
-            width: 400px;
-            height: 400px;
-            border-radius: 50%;
-            background: url('https://source.unsplash.com/random/800x800/?sandwich,tropical,burger') no-repeat center center;
-            background-size: cover;
-            position: relative;
-            z-index: 1;
-            border: 15px solid white;
-            box-shadow: var(--card-shadow);
-            /* Placeholder s'il n'y a pas d'image réelle */
-            background-color: var(--accent-teal);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 5rem;
-            color: white;
-        }
-
-        .decorative-dots {
-            position: absolute;
-            right: 0;
-            top: 50%;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            z-index: -1;
-        }
-        .dot { width: 6px; height: 6px; background: #E2E8F0; border-radius: 50%; }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-15px); }
-        }
-
-        /* ── Burger Loader ── */
-        #page-loader {
-            position: fixed; inset: 0; background: var(--bg-cream); z-index: 9999;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.5s ease-out;
-        }
-        .burger-loader { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .ingredient { opacity: 0; transform: translateY(-30px); }
-        .ingredient.animate-drop { opacity: 1; transform: translateY(0); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        
-        .bun-top { width: 140px; height: 45px; background: #e2a054; border-radius: 50px 50px 10px 10px; }
-        .lettuce { width: 150px; height: 10px; background: #7cc354; border-radius: 5px; }
-        .tomato { width: 145px; height: 10px; background: #e74c3c; border-radius: 5px; }
-        .cheese { width: 150px; height: 10px; background: #f1c40f; border-radius: 5px; }
-        .meat { width: 140px; height: 25px; background: #794b32; border-radius: 10px; }
-        .bun-bottom { width: 140px; height: 30px; background: #e2a054; border-radius: 10px 10px 30px 30px; }
-
-        .bite { position: absolute; background: var(--bg-cream); border-radius: 50%; opacity: 0; z-index: 10; }
-        .bite.animate-bite { opacity: 1; }
-        .bite-1 { width: 45px; height: 45px; right: -20px; top: -10px; }
-        .bite-2 { width: 55px; height: 55px; right: -30px; top: 30px; }
-        .bite-3 { width: 50px; height: 50px; right: -20px; bottom: -5px; }
-
-        .shake-element { animation: burger-shake 0.3s; }
-        @keyframes burger-shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px) rotate(-2deg); }
-            50% { transform: translateX(4px) rotate(2deg); }
-            75% { transform: translateX(-4px) rotate(-2deg); }
-        }
-
-        .loader-text {
-            margin-top: 40px; font-family: 'Fredoka One', cursive; font-size: 1.2rem;
-            letter-spacing: 4px; color: var(--primary-orange);
-        }
+        /* ── EMPTY ── */
+        .empty-msg { text-align: center; color: var(--text-muted); font-size: .95rem; padding: 2.5rem 0; }
     </style>
 </head>
-<body style="overflow: hidden;">
+<body style="overflow:hidden;">
 
-    <!-- Loader -->
+    <!-- Waffle Loader -->
     <div id="page-loader">
-        <div class="burger-loader" id="burger">
-            <div class="ingredient bun-top"></div>
-            <div class="ingredient lettuce"></div>
-            <div class="ingredient tomato"></div>
-            <div class="ingredient cheese"></div>
-            <div class="ingredient meat"></div>
-            <div class="ingredient bun-bottom"></div>
-            
-            <div class="bite bite-1"></div>
-            <div class="bite bite-2"></div>
-            <div class="bite bite-3"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:30px;">
+            <div class="waffle-wrapper">
+                <div class="waffle" id="waffle">
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                    <div class="waffle-hole"></div><div class="waffle-hole"></div><div class="waffle-hole"></div>
+                </div>
+                <div class="syrup" id="syrup">
+                    <div class="drip drip-1"></div><div class="drip drip-2"></div><div class="drip drip-3"></div>
+                </div>
+            </div>
+            <div class="loader-text">PRÉPARATION…</div>
         </div>
-        <div class="loader-text">LOADING...</div>
     </div>
 
-    <nav>
-        <a href="#" class="logo">{{ logo }}</a>
-    </nav>
+    <!-- Header identique au menu -->
+    <header>
+        <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
+        <div class="header-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Rechercher un plat, une boisson…" autocomplete="off">
+        </div>
+        <div class="header-right">
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="badge-fidelity">🔥 {{ app.user.fidelityPoints ?? 0 }} pts</a>
+            {% endif %}
+            <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">◐</button>
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="header-btn">{{ app.user.firstName ?? app.user.email }}</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="header-btn">Connexion</a>
+            {% endif %}
+            <a href="{{ path('app_panier') }}" class="cart-btn" id="cart-link">🛒 <span id="cart-count">0</span></a>
+        </div>
+    </header>
 
+    <!-- HERO -->
     <section class="hero">
         <div class="hero-content">
-            <span class="tagline">{{ tagline }}</span>
-            <h1>{{ heroText }} <br><span class="highlight">{{ heroHighlight }}</span></h1>
-            
-            <div class="cta-group">
-                <a href="{{ path('app_menu') }}" class="btn-primary">
-                    {{ btnText }}
-                </a>
+            <span class="tagline">🌺 Saveurs tropicales des Antilles</span>
+            <h1>Des Gaufres<br><span class="highlight">qui voyagent !</span></h1>
+            <p class="hero-desc">
+                Découvrez nos gaufres sandwich garnies de saveurs antillaises : poulet boucané,
+                lambi, acras… Le street food caribéen revisité avec amour.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ path('app_menu') }}" class="btn-hero">🍽️ Voir le menu</a>
+                <a href="#top-products" class="btn-ghost">⭐ Nos best-sellers →</a>
             </div>
         </div>
-
         <div class="hero-visual">
             <div class="circle-bg"></div>
-            <img src="{{ asset('img/mon-image.png') }}" alt="{{ imgAlt }}" class="main-dish-img">
-            <!-- Points décoratifs -->
-            <div class="decorative-dots" style="top: 10%; right: 10%;">
-                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-            </div>
+            <img src="{{ asset('img/Tropik_Waffle.png') }}" alt="Gaufre sandwich Tropik Waffle" class="hero-img">
         </div>
     </section>
 
-    <script>
-        // --- Burger Loader Animation ---
-        async function wait(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
+    <!-- STATS -->
+    <div class="stats">
+        <div class="stat"><div class="stat-num">15+</div><div class="stat-label">Recettes uniques</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Fait maison</div></div>
+        <div class="stat"><div class="stat-num">⭐ 4.8</div><div class="stat-label">Note moyenne</div></div>
+        <div class="stat"><div class="stat-num">🌴</div><div class="stat-label">Saveurs des îles</div></div>
+    </div>
 
+    <!-- TOP PRODUCTS -->
+    <section class="section" id="top-products">
+        <div class="section-header">
+            <h2>🔥 Nos best-sellers</h2>
+            <p>Les gaufres préférées de nos clients</p>
+        </div>
+        {% if topProducts|length > 0 %}
+        <div class="products-grid">
+            {% for product in topProducts %}
+            <div class="product-card">
+                <div class="card-img-wrap">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                    <button class="card-fav" aria-label="Favori">🤍</button>
+                </div>
+                <div class="card-body">
+                    <div class="card-title">{{ product.name }}</div>
+                    <div class="card-desc">{{ product.description }}</div>
+                    <div class="card-footer">
+                        <div>
+                            <div class="card-price">{{ product.price }}</div>
+                            <div class="card-rating">⭐ {{ product.rating }}/5</div>
+                        </div>
+                        <a href="{{ path('app_menu') }}" class="card-add">🛒 Commander</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-msg">Nos délicieuses gaufres arrivent bientôt !</p>
+        {% endif %}
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="section" id="reviews">
+        <div class="section-header">
+            <h2>💬 Avis clients</h2>
+            <p>Avis vérifiés de vrais gourmands</p>
+        </div>
+        {% if reviews|length > 0 %}
+        <div class="reviews-grid">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="review-avatar">{{ review.user.firstName|first|upper }}</div>
+                    <div>
+                        <div class="review-name">{{ review.user.firstName }} {{ review.user.lastName|first }}.</div>
+                        <div class="review-item-name">{{ review.itemName }}</div>
+                    </div>
+                </div>
+                <div class="review-stars">{% for s in 1..5 %}{% if s <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+                <p class="review-text">"{{ review.comment }}"</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-msg">Soyez le premier à laisser un avis ! 🌟</p>
+        {% endif %}
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="section">
+        <div class="cta-banner">
+            <h2>🌴 Prêt à goûter les Antilles ?</h2>
+            <p>Commandez en ligne et régalez-vous en quelques clics.</p>
+            <a href="{{ path('app_menu') }}" class="btn-cta">Commander maintenant 🍽️</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© {{ 'now'|date('Y') }} <a href="{{ path('app_root') }}">Tropik Waffle</a> — Saveurs des Antilles 🌺</p>
+    </footer>
+
+    <script>
+        // Theme
+        const savedTheme = localStorage.getItem('tw-theme') || 'light';
+        if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('tw-theme', isDark ? 'light' : 'dark');
+        });
+
+        // Cart count
+        function updateCartCount() {
+            try { const c = JSON.parse(localStorage.getItem('cart') || '[]'); document.getElementById('cart-count').textContent = c.reduce((s, i) => s + (i.quantity || 1), 0); } catch(e) {}
+        }
+        updateCartCount();
+
+        // Waffle loader
+        async function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
         async function animateLoader() {
             try {
-                const ingredients = document.querySelectorAll('.ingredient');
-                const bites = [
-                    document.querySelector('.bite-1'),
-                    document.querySelector('.bite-2'),
-                    document.querySelector('.bite-3')
-                ];
-                const burger = document.querySelector('.burger-loader');
+                const waffle = document.getElementById('waffle');
+                const syrup = document.getElementById('syrup');
                 const loader = document.getElementById('page-loader');
-
-                // Fallback de sÃ©curitÃ©: forcer la fermeture aprÃ¨s 6s
-                const fallbackTimeout = setTimeout(() => {
-                    if (loader) {
-                        loader.style.opacity = '0';
-                        setTimeout(() => {
-                            loader.style.display = 'none';
-                            document.body.style.overflow = '';
-                        }, 500);
-                    }
-                }, 6000);
-                
-                // Drop animation for ingredients
-                for (let i = 0; i < ingredients.length; i++) {
-                    await wait(200);
-                    ingredients[i].classList.add('animate-drop');
-                    if(i > 0) {
-                        ingredients[i].style.marginTop = '-5px';
-                    }
-                }
-                
-                await wait(800);
-                
-                // Bite animations
-                for (let i = 0; i < bites.length; i++) {
-                    await wait(400);
-                    bites[i].classList.add('animate-bite');
-                    burger.classList.add('shake-element');
-                    await wait(300);
-                    burger.classList.remove('shake-element');
-                }
-                
-                await wait(600);
-                
-                // Masquer le loader
-                clearTimeout(fallbackTimeout);
+                const fallback = setTimeout(() => { loader.style.opacity='0'; setTimeout(()=>{loader.style.display='none';document.body.style.overflow='';},500); }, 6000);
+                await wait(200);
+                waffle.classList.add('animate-pop');
+                await wait(500);
+                syrup.classList.add('animate-pour');
+                await wait(1800);
+                clearTimeout(fallback);
                 loader.style.opacity = '0';
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                    document.body.style.overflow = ''; // allow scrolling after loading
-                }, 500);
-                
-            } catch (err) {
-                console.error("Erreur dans l'animation :", err);
-                const loader = document.getElementById('page-loader');
-                if (loader) loader.style.display = 'none';
-                document.body.style.overflow = '';
-            }
+                setTimeout(() => { loader.style.display = 'none'; document.body.style.overflow = ''; }, 500);
+            } catch(e) { const l = document.getElementById('page-loader'); if(l) l.style.display='none'; document.body.style.overflow=''; }
         }
-
-        // DÃ©marrage sÃ©curisÃ©
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', animateLoader);
-        } else {
-            animateLoader();
-        }
+        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', animateLoader) : animateLoader();
     </script>
 </body>
 </html>

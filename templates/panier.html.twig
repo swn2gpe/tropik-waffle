@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,31 +6,30 @@
     <title>{{ titre }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3, .card-title, .section-header h2, .sub-section-header h3, .welcome-banner h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
         :root {
-            --bg-color: #ffffff;
-            --text-main: #000000;
-            --text-muted: #545454;
-            --bg-muted: #f3f3f3;
-            --accent-orange: #FB8500;
-            --border-color: #e2e2e2;
-            --btn-bg: #000000;
+            --font-display: 'SaintRegus', sans-serif;
+            --bg-color: #FCFBF5;
+            --text-main: #3D2415;
+            --text-muted: #64748B;
+            --bg-muted: #FFFFFF;
+            --accent: #8B4513;
+            --accent-dark: #5E2F0D;
+            --accent-rose: #8B4513;
+            --border-color: #E2E8F0;
+            --btn-bg: #8B4513;
             --btn-text: #ffffff;
-        }
-        [data-theme="dark"] {
-            --bg-color: #121212;
-            --text-main: #ffffff;
-            --text-muted: #a0a0a0;
-            --bg-muted: #2a2a2a;
-            --accent-orange: #FB8500;
-            --border-color: #333333;
-            --btn-bg: #ffffff;
-            --btn-text: #000000;
         }
         * { box-sizing: border-box; }
         body {
             font-family: 'Manrope', sans-serif;
             margin: 0; padding: 0;
-            background-color: var(--bg-color);
+            background: #FCFBF5;
             color: var(--text-main);
             transition: background-color 0.3s, color 0.3s;
         }
@@ -41,16 +40,9 @@
             position: sticky; top: 0; background: var(--bg-color); z-index: 100;
             transition: background-color 0.3s, border-color 0.3s;
         }
-        .logo { font-size: 24px; font-weight: 800; text-decoration: none; color: var(--text-main); }
-        .logo span { color: var(--accent-orange); }
+        .logo { font-size: 24px; font-family: var(--font-display); letter-spacing: 1px; text-decoration: none; color: var(--text-main); }
+        .logo span { background: linear-gradient(135deg, #8B4513, #F5B041); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .header-actions { display: flex; align-items: center; gap: 15px; }
-        .theme-toggle {
-            background: var(--bg-muted); border: none; border-radius: 50%;
-            width: 45px; height: 45px; font-size: 20px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: background-color 0.3s;
-        }
-        .theme-toggle:hover { filter: brightness(0.9); }
         .back-btn {
             background: var(--bg-muted); color: var(--text-main);
             padding: 12px 24px; border-radius: 30px; text-decoration: none;
@@ -93,13 +85,13 @@
             transition: background-color 0.3s;
         }
         .cart-item img {
-            width: 80px; height: 80px; border-radius: 12px;
+            width: 80px; height: 80px; border-radius: 16px;
             object-fit: cover; flex-shrink: 0;
         }
         .cart-item-info { flex: 1; min-width: 0; }
         .cart-item-name { font-size: 16px; font-weight: 700; margin: 0 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cart-item-price { font-size: 15px; color: var(--text-muted); font-weight: 500; }
-        .cart-item-extras { font-size: 12px; color: var(--accent-orange); margin-top: 2px; }
+        .cart-item-extras { font-size: 12px; color: var(--accent-rose); margin-top: 2px; }
         .cart-item-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .qty-btn {
             background: var(--bg-color); border: 1px solid var(--border-color);
@@ -132,15 +124,15 @@
             margin-top: 8px; font-size: 18px; font-weight: 800;
         }
         .summary-line span:last-child { font-weight: 600; }
-        .summary-line.total span:last-child { color: var(--accent-orange); font-size: 22px; }
+        .summary-line.total span:last-child { background: linear-gradient(135deg, #8B4513, #F5B041); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 22px; }
         .order-btn {
             display: block; width: 100%; padding: 16px;
-            background: var(--accent-orange); color: #fff;
+            background: linear-gradient(135deg, #8B4513, #5E2F0D); color: #fff;
             border: none; border-radius: 30px; font-size: 17px; font-weight: 800;
             cursor: pointer; font-family: inherit; margin-top: 20px;
-            transition: opacity 0.2s;
+            transition: all 0.2s; box-shadow: 0 6px 20px rgba(139,69,19,0.3);
         }
-        .order-btn:hover { opacity: 0.88; }
+        .order-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139,69,19,0.4); }
         .order-btn:disabled { opacity: 0.4; cursor: default; }
         .promo-section { margin-top: 18px; }
         .promo-section label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 6px; }
@@ -166,8 +158,8 @@
             color: var(--text-muted); font-size: 14px; font-weight: 700;
             cursor: pointer; font-family: inherit; transition: all 0.2s; text-align: center;
         }
-        .mode-btn:hover { border-color: var(--accent-orange); }
-        .mode-btn.active { border-color: var(--accent-orange); background: var(--accent-orange); color: #fff; }
+        .mode-btn:hover { border-color: var(--accent-rose); }
+        .mode-btn.active { border-color: #8B4513; background: linear-gradient(135deg, #8B4513, #5E2F0D); color: #fff; }
 
         /* Toast commande */
         .toast {
@@ -184,7 +176,6 @@
     <header>
         <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
         <div class="header-actions">
-            <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">🌙</button>
             {% if app.user %}
                 <a href="{{ path('app_profil') }}" class="back-btn" style="background:var(--bg-muted);color:var(--text-main);">👤 {{ app.user.firstName ?? app.user.email }}</a>
             {% else %}
@@ -217,6 +208,10 @@
                 <span>Sous-total</span>
                 <span id="subtotal">0.00 €</span>
             </div>
+            <div class="summary-line" id="discount-line" style="display:none;color:#c0392b;">
+                <span>Réduction</span>
+                <span id="discount-display">-0.00 €</span>
+            </div>
             <div class="summary-line">
                 <span id="delivery-label">Livraison</span>
                 <span id="delivery-fee">0.99 €</span>
@@ -234,6 +229,25 @@
                 </div>
             </div>
 
+            <div id="address-section" class="mode-section" style="display:none;margin-top:0;">
+                <p>Adresse de livraison</p>
+                <input type="text" id="delivery-address" placeholder="Ex: 12 Rue des Antilles, Fort-de-France" style="width:100%;padding:12px 16px;border:1.5px solid var(--border-color);border-radius:14px;font-family:inherit;font-size:14px;background:var(--bg-muted);color:var(--text-main);margin-top:4px;">
+            </div>
+
+            <div class="mode-section" style="margin-top:0;">
+                <p>Instructions spéciales <span style="font-size:12px;color:var(--text-muted);">(optionnel)</span></p>
+                <textarea id="customer-note" placeholder="Ex: Sans oignons, bien cuit, allergie aux arachides..." rows="2" style="width:100%;padding:12px 16px;border:1.5px solid var(--border-color);border-radius:14px;font-family:inherit;font-size:14px;background:var(--bg-muted);color:var(--text-main);resize:vertical;"></textarea>
+            </div>
+
+            <div class="promo-section">
+                <label>Code promo</label>
+                <div class="promo-row">
+                    <input type="text" class="promo-input" id="promo-input" placeholder="Entrez votre code promo">
+                    <button class="promo-apply" onclick="applyPromo()">Appliquer</button>
+                </div>
+                <div id="promo-msg" style="font-size:13px;margin-top:6px;"></div>
+            </div>
+
             {% if app.user %}
             <div class="promo-section" style="margin-bottom:20px;">
                 <label>Mes points de fidélité (💎 <span id="user-points">{{ app.user.fidelityPoints }}</span> points)</label>
@@ -246,8 +260,6 @@
             </div>
             {% endif %}
 
-
-
             <button class="order-btn" id="order-btn" onclick="placeOrder()">
                 🌴 Commander maintenant
             </button>
@@ -257,25 +269,6 @@
     <div class="toast" id="toast">✅ Commande passée avec succès !</div>
 
     <script>
-        // --- Thème ---
-        const themeToggle = document.getElementById('theme-toggle');
-        const currentTheme = localStorage.getItem('theme') || 'light';
-        if (currentTheme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            themeToggle.textContent = '☀️';
-        }
-        themeToggle.addEventListener('click', () => {
-            const theme = document.documentElement.getAttribute('data-theme');
-            if (theme === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-                themeToggle.textContent = '🌙';
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-                themeToggle.textContent = '☀️';
-            }
-        });
 
         // --- Panier ---
         function getCart() {
@@ -326,7 +319,7 @@
 
             listEl.innerHTML = cart.map((item, index) => `
                 <div class="cart-item">
-                    <img src="${escHtml(item.image)}" alt="${escHtml(item.name)}">
+                    ${item.image ? `<img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" onerror="this.style.display='none'">` : ''}
                     <div class="cart-item-info">
                         <p class="cart-item-name">${escHtml(item.name)}</p>
                         <p class="cart-item-price">${getItemUnitPrice(item).toFixed(2)} EUR / unité</p>
@@ -366,6 +359,7 @@
         }
 
         let discount = 0;
+        let promoPercent = 0;  // % de la promo active (0 = montant fixe)
         let pointsUsed = 0;
         let pointsDiscount = 0;
         let promoCodeName = null;
@@ -376,6 +370,8 @@
             localStorage.setItem('orderMode', mode);
             document.getElementById('btn-surplace').classList.toggle('active', mode === 'sur-place');
             document.getElementById('btn-emporter').classList.toggle('active', mode === 'emporter');
+            const addrSection = document.getElementById('address-section');
+            if (addrSection) addrSection.style.display = mode === 'emporter' ? 'block' : 'none';
             const labelEl = document.getElementById('delivery-label');
             if (labelEl) labelEl.textContent = mode === 'sur-place' ? 'Service' : 'Livraison';
             updateTotals();
@@ -385,12 +381,26 @@
             const cart = getCart();
             const subtotal = cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
             const delivery = cart.length > 0 && orderMode === 'emporter' ? 0.99 : 0;
+
+            // Recalculer si promo en pourcentage
+            if (promoPercent > 0) {
+                discount = subtotal * (promoPercent / 100);
+            }
+
             const totalDiscount = discount + pointsDiscount;
             const total    = Math.max(0, subtotal - totalDiscount) + delivery;
 
             document.getElementById('subtotal').textContent     = subtotal.toFixed(2) + ' €';
             document.getElementById('delivery-fee').textContent = delivery.toFixed(2) + ' €';
             document.getElementById('total').textContent        = total.toFixed(2) + ' €';
+
+            const discountLine = document.getElementById('discount-line');
+            if (totalDiscount > 0) {
+                discountLine.style.display = '';
+                document.getElementById('discount-display').textContent = '−' + totalDiscount.toFixed(2) + ' €';
+            } else {
+                discountLine.style.display = 'none';
+            }
         }
 
         async function applyPromo() {
@@ -399,6 +409,7 @@
             
             if (!code) {
                 discount = 0;
+                promoPercent = 0;
                 promoCodeName = null;
                 msgEl.textContent = '';
                 updateTotals();
@@ -415,11 +426,12 @@
 
                 if (res.ok) {
                     if (data.type === 'percentage') {
-                        // Pourcentages simplifiés, calcul lié au sous-total (sans livraison)
+                        promoPercent = parseFloat(data.discount);
                         const cart = getCart();
                         const subtotal = cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
-                        discount = subtotal * (data.discount / 100);
+                        discount = subtotal * (promoPercent / 100);
                     } else {
+                        promoPercent = 0;
                         discount = parseFloat(data.discount);
                     }
                     promoCodeName = code;
@@ -427,6 +439,7 @@
                     msgEl.textContent = `✓ Code appliqué ! -${discount.toFixed(2)} €`;
                 } else {
                     discount = 0;
+                    promoPercent = 0;
                     promoCodeName = null;
                     msgEl.style.color = '#e03131';
                     msgEl.textContent = data.error || 'Code invalide.';
@@ -476,9 +489,11 @@
                 items:       cart,
                 mode:        mode,
                 promoCode:   promoCode,
-                discount:    discount,     // Promo discount brut
-                pointsUsed:  pointsUsed,   // Points fidélité utilisés
+                discount:    discount,
+                pointsUsed:  pointsUsed,
                 deliveryFee: delivery,
+                deliveryAddress: (document.getElementById('delivery-address') || {}).value || null,
+                customerNote: (document.getElementById('customer-note') || {}).value || null,
             };
 
             fetch('{{ path('app_order_validate') }}', {

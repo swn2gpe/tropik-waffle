@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,10 +6,16 @@
     <title>{{ titre }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-color:#fff; --text-main:#000; --text-muted:#545454; --bg-muted:#f3f3f3; --accent-orange:#FB8500; --border-color:#e2e2e2; --btn-bg:#000; --btn-text:#fff; }
-        [data-theme="dark"] { --bg-color:#121212; --text-main:#fff; --text-muted:#a0a0a0; --bg-muted:#2a2a2a; --accent-orange:#FB8500; --border-color:#333; --btn-bg:#fff; --btn-text:#000; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3, .card-title, .section-header h2, .sub-section-header h3, .welcome-banner h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
+        :root {
+            --font-display: 'SaintRegus', sans-serif; --bg-color:#FCFBF5; --text-main:#3D2415; --text-muted:#64748B; --bg-muted:#FFFFFF; --accent:#8B4513; --accent-dark:#5E2F0D; --accent-rose:#8B4513; --border-color:#E2E8F0; --btn-bg:#8B4513; --btn-text:#fff; }
         * { box-sizing: border-box; margin:0; padding:0; }
-        body { font-family:'Manrope',sans-serif; background:var(--bg-color); color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; transition:background-color .3s,color .3s; }
+        body { font-family:'Manrope',sans-serif; background: #FCFBF5; color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; transition:background-color .3s,color .3s; }
 
         .payment-card { background:var(--bg-muted); border-radius:24px; padding:40px 48px; max-width:520px; width:100%; }
         .payment-card h1 { font-size:26px; font-weight:800; margin-bottom:6px; }
@@ -18,12 +24,12 @@
         .order-summary { background:var(--bg-color); border-radius:14px; padding:16px 20px; margin-bottom:28px; border:1px solid var(--border-color); }
         .order-summary .line { display:flex; justify-content:space-between; font-size:14px; padding:4px 0; }
         .order-summary .line.total { font-size:18px; font-weight:800; border-top:1.5px solid var(--border-color); padding-top:12px; margin-top:8px; }
-        .order-summary .line.total span:last-child { color:var(--accent-orange); }
+        .order-summary .line.total span:last-child { background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
 
         .form-group { margin-bottom:18px; }
         .form-group label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; }
         .form-group input { width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--bg-color); color:var(--text-main); font-family:inherit; font-size:15px; outline:none; transition:border-color .2s; }
-        .form-group input:focus { border-color:var(--accent-orange); }
+        .form-group input:focus { border-color:#8B4513; }
         .form-group input::placeholder { color:var(--text-muted); opacity:.6; }
         .row { display:flex; gap:14px; }
         .row .form-group { flex:1; }
@@ -31,18 +37,18 @@
         .card-icon { display:flex; align-items:center; gap:8px; margin-bottom:20px; }
         .card-icon span { font-size:28px; }
 
-        .btn-pay { width:100%; padding:15px; border:none; border-radius:30px; background:var(--accent-orange); color:#fff; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; transition:opacity .2s; margin-top:8px; }
-        .btn-pay:hover { opacity:.85; }
+        .btn-pay { width:100%; padding:15px; border:none; border-radius:30px; background:linear-gradient(135deg,#8B4513,#5E2F0D); color:#fff; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; transition:all .2s; margin-top:8px; box-shadow:0 6px 20px rgba(139,69,19,0.3); }
+        .btn-pay:hover { transform:translateY(-2px);box-shadow:0 8px 25px rgba(139,69,19,0.4); }
         .btn-pay:disabled { opacity:.5; cursor:not-allowed; }
 
         .btn-cancel { display:block; text-align:center; margin-top:16px; color:var(--text-muted); font-size:13px; text-decoration:none; font-weight:600; }
-        .btn-cancel:hover { color:var(--accent-orange); }
+        .btn-cancel:hover { color:#8B4513; }
 
         .secure-badge { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:20px; font-size:12px; color:var(--text-muted); }
 
         .processing { display:none; flex-direction:column; align-items:center; gap:16px; padding:40px 0; }
         .processing.active { display:flex; }
-        .spinner { width:40px; height:40px; border:4px solid var(--border-color); border-top:4px solid var(--accent-orange); border-radius:50%; animation:spin .8s linear infinite; }
+        .spinner { width:40px; height:40px; border:4px solid var(--border-color); border-top:4px solid #8B4513; border-radius:50%; animation:spin .8s linear infinite; }
         @keyframes spin { to { transform:rotate(360deg); } }
 
         .payment-form.hidden { display:none; }
@@ -52,16 +58,16 @@
         .wallet-section h3 { font-size:15px; font-weight:800; margin-bottom:12px; }
         .wallet-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
         .wallet-option { display:flex; align-items:center; gap:12px; background:var(--bg-color); border:2px solid var(--border-color); border-radius:14px; padding:14px 16px; cursor:pointer; transition:border-color .2s; }
-        .wallet-option:hover, .wallet-option.selected { border-color:var(--accent-orange); }
+        .wallet-option:hover, .wallet-option.selected { border-color:#8B4513; }
         .wallet-option .wallet-icon { font-size:24px; }
         .wallet-option .wallet-info { flex:1; }
         .wallet-option .wallet-brand { font-weight:700; font-size:14px; }
         .wallet-option .wallet-num { font-size:13px; color:var(--text-muted); }
         .wallet-option .wallet-check { width:22px; height:22px; border-radius:50%; border:2px solid var(--border-color); display:flex; align-items:center; justify-content:center; font-size:13px; transition:all .2s; }
-        .wallet-option.selected .wallet-check { background:var(--accent-orange); border-color:var(--accent-orange); color:#fff; }
+        .wallet-option.selected .wallet-check { background:linear-gradient(135deg,#8B4513,#5E2F0D); border-color:#8B4513; color:#fff; }
         .wallet-or { text-align:center; font-size:13px; color:var(--text-muted); margin:16px 0; font-weight:600; }
         .new-card-toggle { background:none; border:2px dashed var(--border-color); border-radius:14px; padding:14px; width:100%; font-family:inherit; font-size:14px; font-weight:700; color:var(--text-muted); cursor:pointer; transition:border-color .2s,color .2s; }
-        .new-card-toggle:hover { border-color:var(--accent-orange); color:var(--accent-orange); }
+        .new-card-toggle:hover { border-color:#8B4513; color:#8B4513; }
         .new-card-fields { display:none; }
         .new-card-fields.visible { display:block; }
     </style>
@@ -168,8 +174,6 @@
     </div>
 
     <script>
-        const t = localStorage.getItem('theme');
-        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
 
         // Wallet selection
         let selectedWalletId = document.getElementById('walletCardId').value || '';

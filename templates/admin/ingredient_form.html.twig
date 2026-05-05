@@ -1,0 +1,36 @@
+{% extends 'admin/base.html.twig' %}
+{% block title %}{{ ingredient ? 'Modifier' : 'Nouvelle' }} option{% endblock %}
+{% block body %}
+<div class="admin-header">
+    <h1>{{ ingredient ? 'Modifier l\'option' : 'Nouvelle option / ingrédient' }}</h1>
+    <a href="{{ path('admin_ingredients') }}" class="btn btn-back">← Retour</a>
+</div>
+<div class="card" style="max-width:550px;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Nom</label>
+            <input type="text" id="name" name="name" value="{{ ingredient ? ingredient.name : '' }}" required placeholder="Ex: Fromage supplémentaire">
+        </div>
+        <div class="form-group">
+            <label for="price">Prix (0 = gratuit)</label>
+            <input type="number" step="0.01" min="0" id="price" name="price" value="{{ ingredient ? ingredient.price : '0' }}">
+        </div>
+        <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" name="type">
+                <option value="ingredient" {{ ingredient and ingredient.type == 'ingredient' ? 'selected' : '' }}>Ingrédient</option>
+                <option value="supplement" {{ ingredient and ingredient.type == 'supplement' ? 'selected' : '' }}>Supplément</option>
+                <option value="sauce" {{ ingredient and ingredient.type == 'sauce' ? 'selected' : '' }}>Sauce</option>
+                <option value="topping" {{ ingredient and ingredient.type == 'topping' ? 'selected' : '' }}>Topping</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="available" {{ (ingredient is null or ingredient.available) ? 'checked' : '' }}>
+                Disponible
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ ingredient ? '💾 Enregistrer' : '+ Créer' }}</button>
+    </form>
+</div>
+{% endblock %}

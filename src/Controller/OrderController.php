@@ -54,6 +54,8 @@ class OrderController extends AbstractController
         $order->setStatus('En attente');
         $order->setMode(in_array($data['mode'] ?? '', ['sur-place', 'emporter']) ? $data['mode'] : 'emporter');
         $order->setPromoCode($data['promoCode'] ?? null);
+        $order->setDeliveryAddress(isset($data['deliveryAddress']) ? trim(strip_tags($data['deliveryAddress'])) ?: null : null);
+        $order->setCustomerNote(isset($data['customerNote']) ? trim(strip_tags($data['customerNote'])) ?: null : null);
 
         $subtotal = 0.0;
         foreach ($data['items'] as $raw) {
@@ -275,6 +277,25 @@ class OrderController extends AbstractController
         return $this->json(['success' => true]);
     }
 
+    /**
+     * Statut d'une commande individuelle (public, pour le tracking)
+     *
+     * @Route("/api/commande/{id}/status", name="api_order_status", methods={"GET"}, requirements={"id"="\d+"})
+     */
+    public function orderStatus(int $id, OrderRepository $orderRepo): JsonResponse
+    {
+        $order = $orderRepo->find($id);
+        if (!$order) {
+            return $this->json(['error' => 'Commande introuvable'], 404);
+        }
+
+        return $this->json([
+            'id'     => $order->getId(),
+            'status' => $order->getStatus(),
+            'mode'   => $order->getMode(),
+        ]);
+    }
+
     // ── Helpers de sanitisation ──────────────────────────────────────────────
 
     private function parsePrice(string $raw): float
@@ -284,10 +305,15 @@ class OrderController extends AbstractController
 
     private function sanitizeUrl(string $url): string
     {
-        $url = filter_var(trim($url), FILTER_VALIDATE_URL);
-        // N'autoriser que les URLs http/https et les chemins relatifs commençant par /
-        if ($url && preg_match('#^https?://#i', $url)) {
-            return $url;
+        $trimmed = trim($url);
+        // Chemin relatif sûr commençant par / (sans traversal)
+        if (str_starts_with($trimmed, '/') && !str_contains($trimmed, '..')) {
+            return $trimmed;
+        }
+        // URL absolue http/https
+        $validated = filter_var($trimmed, FILTER_VALIDATE_URL);
+        if ($validated && preg_match('#^https?://#i', $validated)) {
+            return $validated;
         }
         return '';
     }

@@ -1,0 +1,178 @@
+{% extends 'admin/base.html.twig' %}
+{% block title %}Produits{% endblock %}
+{% block body %}
+<div class="admin-header">
+    <h1>Produits</h1>
+    <div style="display:flex;gap:8px;">
+        <a href="{{ path('admin_gaufre_new') }}" class="btn btn-primary btn-sm">+ Gaufre</a>
+        <a href="{{ path('admin_boisson_new') }}" class="btn btn-primary btn-sm">+ Boisson</a>
+        <a href="{{ path('admin_dessert_new') }}" class="btn btn-primary btn-sm">+ Dessert</a>
+        <a href="{{ path('admin_menu_new') }}" class="btn btn-primary btn-sm">+ Menu</a>
+    </div>
+</div>
+
+<style>
+.type-badge { font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px; }
+.type-gaufre  { background:#fff3cd;color:#856404; }
+.type-boisson { background:#cff4fc;color:#055160; }
+.type-dessert { background:#f8d7da;color:#842029; }
+.section-title { display:flex;align-items:center;gap:10px;margin:24px 0 10px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.5px; }
+.section-title .cat-icon { font-size:20px; }
+.section-title .cat-count { background:var(--accent);color:#fff;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700; }
+.bulk-bar { position:sticky;top:0;z-index:100;background:var(--accent);color:#fff;padding:12px 20px;border-radius:12px;margin-bottom:20px;display:none;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(0,0,0,.18); }
+.bulk-bar.visible { display:flex; }
+.bulk-bar select { padding:7px 12px;border-radius:8px;border:none;font-size:14px;font-weight:600;min-width:180px; }
+.bulk-bar .btn-assign { background:#fff;color:var(--accent);font-weight:800;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px; }
+.bulk-bar .btn-assign:hover { background:#f0f0f0; }
+.bulk-bar .count-label { font-weight:700;font-size:14px; }
+.bulk-bar .btn-cancel { background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px; }
+input[type=checkbox].prod-check { width:16px;height:16px;cursor:pointer;accent-color:var(--accent); }
+tr.selected-row { background:rgba(var(--accent-rgb, 180,80,0),.07) !important; }
+.select-all-btn { font-size:12px;color:var(--accent);cursor:pointer;font-weight:700;text-decoration:underline;margin-left:6px; }
+</style>
+
+{# ====== BARRE D'ACTION EN MASSE ====== #}
+<form method="POST" action="{{ path('admin_produits_bulk_assign') }}" id="bulk-form">
+<div class="bulk-bar" id="bulk-bar">
+    <span class="count-label"><span id="selected-count">0</span> produit(s) sélectionné(s)</span>
+    <select name="bulk_category" id="bulk-cat-select">
+        <option value="">— Retirer la catégorie —</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn-assign" onclick="return confirm('Appliquer à tous les produits sélectionnés ?')">✅ Appliquer</button>
+    <button type="button" class="btn-cancel" onclick="clearSelection()">Annuler</button>
+</div>
+
+{% macro product_row(p) %}
+    {% if p.type == 'menu' %}
+    <tr>
+        <td style="width:36px;"></td>
+        <td><img src="{{ p.entity.image }}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"></td>
+        <td><strong>{{ p.entity.name }}</strong></td>
+        <td><span class="type-badge type-boisson">menu</span></td>
+        <td>{{ p.entity.price }}</td>
+        <td class="actions">
+            <a href="{{ path('admin_menu_edit', {id: p.entity.id}) }}" class="btn btn-sm btn-back">✏️</a>
+            <form method="POST" action="{{ path('admin_menu_delete', {id: p.entity.id}) }}" class="delete-form" onsubmit="return confirm('Supprimer ce menu ?')"><button type="submit" class="btn btn-sm btn-danger">🗑️</button></form>
+        </td>
+    </tr>
+    {% else %}
+    <tr class="prod-row" data-key="{{ p.type }}:{{ p.entity.id }}">
+        <td style="width:36px;"><input type="checkbox" class="prod-check" name="products[]" value="{{ p.type }}:{{ p.entity.id }}" onchange="updateBulkBar()"></td>
+        <td><img src="{{ p.entity.image }}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"></td>
+        <td><strong>{{ p.entity.name }}</strong></td>
+        <td><span class="type-badge type-{{ p.type }}">{{ p.type }}</span></td>
+        <td>{{ p.entity.price }}€</td>
+        <td class="actions">
+            {% if p.type == 'gaufre' %}
+                <a href="{{ path('admin_gaufre_edit', {id: p.entity.id}) }}" class="btn btn-sm btn-back">✏️</a>
+                <form method="POST" action="{{ path('admin_gaufre_delete', {id: p.entity.id}) }}" class="delete-form" onsubmit="return confirm('Supprimer ?')"><button type="submit" class="btn btn-sm btn-danger">🗑️</button></form>
+            {% elseif p.type == 'boisson' %}
+                <a href="{{ path('admin_boisson_edit', {id: p.entity.id}) }}" class="btn btn-sm btn-back">✏️</a>
+                <form method="POST" action="{{ path('admin_boisson_delete', {id: p.entity.id}) }}" class="delete-form" onsubmit="return confirm('Supprimer ?')"><button type="submit" class="btn btn-sm btn-danger">🗑️</button></form>
+            {% else %}
+                <a href="{{ path('admin_dessert_edit', {id: p.entity.id}) }}" class="btn btn-sm btn-back">✏️</a>
+                <form method="POST" action="{{ path('admin_dessert_delete', {id: p.entity.id}) }}" class="delete-form" onsubmit="return confirm('Supprimer ?')"><button type="submit" class="btn btn-sm btn-danger">🗑️</button></form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endif %}
+{% endmacro %}
+
+{# --- Sections par catégorie --- #}
+{% for group in grouped %}
+    {% if group.products|length > 0 %}
+    <div class="section-title">
+        <span class="cat-icon">{{ group.category.icon }}</span>
+        {{ group.category.name }}
+        <span class="cat-count">{{ group.products|length }}</span>
+        <span class="select-all-btn" onclick="selectGroup('{{ group.category.id }}')">Tout sélectionner</span>
+    </div>
+    <div class="card" style="margin-bottom:8px;">
+        <table>
+            <thead><tr><th style="width:36px;"></th><th>Image</th><th>Nom</th><th>Type</th><th>Prix</th><th>Actions</th></tr></thead>
+            <tbody data-group="{{ group.category.id }}">
+            {% for p in group.products %}
+                {{ _self.product_row(p) }}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+{% endfor %}
+
+{# --- Produits sans catégorie --- #}
+{% if uncategorized|length > 0 %}
+<div class="section-title" style="color:var(--text-muted);">
+    <span class="cat-icon">📦</span>
+    Sans catégorie
+    <span class="cat-count" style="background:#aaa;">{{ uncategorized|length }}</span>
+    <span class="select-all-btn" onclick="selectGroup('none')">Tout sélectionner</span>
+</div>
+<div class="card" style="margin-bottom:8px;">
+    <table>
+        <thead><tr><th style="width:36px;"></th><th>Image</th><th>Nom</th><th>Type</th><th>Prix</th><th>Actions</th></tr></thead>
+        <tbody data-group="none">
+        {% for p in uncategorized %}
+            {{ _self.product_row(p) }}
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{# --- Menus --- #}
+{% if menus|length > 0 %}
+<div class="section-title">
+    <span class="cat-icon">🍱</span>
+    Menus
+    <span class="cat-count">{{ menus|length }}</span>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Image</th><th>Nom</th><th>Badge</th><th>Prix</th></tr></thead>
+        <tbody>
+        {% for p in menus %}
+        <tr>
+            <td><img src="{{ p.image }}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"></td>
+            <td><strong>{{ p.name }}</strong></td>
+            <td><span class="type-badge type-boisson">{{ p.badge }}</span></td>
+            <td>{{ p.price }}€</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+</form>{# fin bulk-form #}
+
+<script>
+function updateBulkBar() {
+    const checked = document.querySelectorAll('.prod-check:checked');
+    const bar = document.getElementById('bulk-bar');
+    document.getElementById('selected-count').textContent = checked.length;
+    bar.classList.toggle('visible', checked.length > 0);
+    document.querySelectorAll('.prod-row').forEach(tr => {
+        const cb = tr.querySelector('.prod-check');
+        tr.classList.toggle('selected-row', cb && cb.checked);
+    });
+}
+
+function selectGroup(groupId) {
+    const tbody = document.querySelector('[data-group="' + groupId + '"]');
+    if (!tbody) return;
+    const boxes = tbody.querySelectorAll('.prod-check');
+    const allChecked = Array.from(boxes).every(b => b.checked);
+    boxes.forEach(b => { b.checked = !allChecked; });
+    updateBulkBar();
+}
+
+function clearSelection() {
+    document.querySelectorAll('.prod-check').forEach(b => b.checked = false);
+    updateBulkBar();
+}
+</script>
+{% endblock %}

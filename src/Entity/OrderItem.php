@@ -1,13 +1,12 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\OrderItemRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @ORM\Entity(repositoryClass="App\Repository\OrderItemRepository")
- * @ORM\Table(name="commande_item")
+ * @ORM\Entity(repositoryClass=OrderItemRepository::class)
+ * @ORM\Table(name="ligne_commande")
  */
 class OrderItem
 {
@@ -16,56 +15,55 @@ class OrderItem
      * @ORM\GeneratedValue
      * @ORM\Column(type="integer")
      */
-    private int $id;
+    private ?int $id = null;
 
     /**
-     * @ORM\ManyToOne(targetEntity="App\Entity\Order", inversedBy="items")
-     * @ORM\JoinColumn(nullable=false)
+     * @ORM\ManyToOne(targetEntity=Order::class, inversedBy="items")
+     * @ORM\JoinColumn(name="order_ref_id", nullable=false)
      */
-    private Order $order;
+    private ?Order $orderRef = null;
 
     /**
      * @ORM\Column(type="string", length=255)
      */
-    private string $productName;
+    private string $productName = '';
 
     /**
-     * @ORM\Column(type="string", length=255, nullable=true)
+     * @ORM\Column(type="string", length=500, nullable=true)
      */
     private ?string $productImage = null;
 
     /**
      * @ORM\Column(type="float")
      */
-    private float $unitPrice;
+    private float $unitPrice = 0.0;
 
     /**
      * @ORM\Column(type="integer")
      */
-    private int $quantity;
+    private int $quantity = 1;
 
     /**
-     * Options/personnalisations ajoutées (JSON : [{name, price}])
      * @ORM\Column(type="json", nullable=true)
      */
     private ?array $extras = null;
 
     /**
-     * Options/ingrédients retirés
      * @ORM\Column(type="json", nullable=true)
      */
     private ?array $removed = null;
 
-    public function getId(): int { return $this->id; }
+    public function getId(): ?int { return $this->id; }
 
-    public function getOrder(): Order { return $this->order; }
-    public function setOrder(Order $order): self { $this->order = $order; return $this; }
+    public function getOrderRef(): ?Order { return $this->orderRef; }
+    public function setOrderRef(?Order $order): self { $this->orderRef = $order; return $this; }
+    public function setOrder(?Order $order): self { $this->orderRef = $order; return $this; }
 
     public function getProductName(): string { return $this->productName; }
     public function setProductName(string $name): self { $this->productName = $name; return $this; }
 
     public function getProductImage(): ?string { return $this->productImage; }
-    public function setProductImage(?string $img): self { $this->productImage = $img; return $this; }
+    public function setProductImage(?string $image): self { $this->productImage = $image; return $this; }
 
     public function getUnitPrice(): float { return $this->unitPrice; }
     public function setUnitPrice(float $price): self { $this->unitPrice = $price; return $this; }
@@ -79,15 +77,14 @@ class OrderItem
     public function getRemoved(): ?array { return $this->removed; }
     public function setRemoved(?array $removed): self { $this->removed = $removed; return $this; }
 
-    /** Prix total de cette ligne (unit * qty + prix des extras) */
     public function getLineTotal(): float
     {
-        $extrasTotal = 0.0;
+        $extrasPrice = 0.0;
         if ($this->extras) {
             foreach ($this->extras as $extra) {
-                $extrasTotal += (float)($extra['price'] ?? 0);
+                $extrasPrice += (float)($extra['price'] ?? 0);
             }
         }
-        return ($this->unitPrice + $extrasTotal) * $this->quantity;
+        return ($this->unitPrice + $extrasPrice) * $this->quantity;
     }
 }

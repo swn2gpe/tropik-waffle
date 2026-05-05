@@ -1,0 +1,39 @@
+{% extends 'admin/base.html.twig' %}
+{% block title %}Commandes{% endblock %}
+{% block body %}
+<div class="admin-header">
+    <h1>Commandes</h1>
+</div>
+<div class="card">
+    <table>
+        <thead>
+            <tr><th>#</th><th>Date</th><th>Client</th><th>Mode</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ order.user ? order.user.email : 'Anonyme' }}</td>
+                <td><span class="badge badge-blue">{{ order.mode }}</span></td>
+                <td><strong>{{ order.total|number_format(2) }}€</strong></td>
+                <td>
+                    {% if order.status == 'Payée' or order.status == 'Terminée' %}
+                        <span class="badge badge-green">{{ order.status }}</span>
+                    {% elseif order.status == 'Annulée' %}
+                        <span class="badge badge-red">{{ order.status }}</span>
+                    {% else %}
+                        <span class="badge badge-orange">{{ order.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ path('admin_commande_detail', {id: order.id}) }}" class="btn btn-sm btn-back">👁️ Détail</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px;">Aucune commande</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

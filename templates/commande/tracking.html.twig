@@ -1,164 +1,229 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suivi de Commande #{{ order.id }} - Tropik Waffle</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <meta http-equiv="refresh" content="10">
     <style>
-        :root {
-            --bg-color: #121212;
-            --text-main: #ffffff;
-            --text-muted: #a0a0a0;
-            --bg-muted: #222222;
-            --accent-orange: #FB8500;
-            --border-color: #333333;
-        }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3 { font-family: 'SaintRegus', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        :root { --bg-color:#FCFBF5; --text-main:#3D2415; --text-muted:#64748B; --bg-muted:#FFFFFF; --accent:#8B4513; --border-color:#E2E8F0; }
         * { box-sizing: border-box; }
-        body {
-            font-family: 'Manrope', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .tracking-container {
-            max-width: 600px;
-            width: 100%;
-            padding: 40px 30px;
-            background: var(--bg-muted);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-        }
-        .tracking-container h1 {
-            font-size: 1.6rem;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-        .tracking-container h1 span { color: var(--accent-orange); }
-        .tracking-info {
-            color: var(--text-muted);
-            font-size: 1rem;
-            margin-bottom: 25px;
-        }
-        .status-badge {
-            display: inline-block;
-            padding: 12px 24px;
-            border-radius: 30px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            margin-bottom: 35px;
-        }
-        .status-attente { background: #f39c12; color: #fff; }
-        .status-prep { background: #3498db; color: #fff; }
-        .status-prete { background: #2ecc71; color: #fff; }
-        .status-terminee { background: #95a5a6; color: #fff; }
-        .status-annulee { background: #e74c3c; color: #fff; }
+        body { font-family:'Manrope',sans-serif; background:var(--bg-color); color:var(--text-main); margin:0; padding:20px; min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; }
 
-        .progress-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            position: relative;
-            margin: 0 20px;
-        }
-        .progress-bar::before {
-            content: '';
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            height: 4px;
-            background: #333;
-            z-index: 1;
-            border-radius: 2px;
-        }
-        .step-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-            width: 80px;
-        }
-        .step {
-            width: 42px;
-            height: 42px;
-            background: #333;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1rem;
-            color: #666;
-            transition: all 0.3s;
-        }
-        .step.active { background: var(--accent-orange); color: #fff; box-shadow: 0 0 15px rgba(251,133,0,0.4); }
-        .step.done { background: #2ecc71; color: #fff; }
-        .step-label {
-            margin-top: 10px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
+        .tracking-container { max-width:600px; width:100%; padding:48px 36px; background:var(--bg-muted); border-radius:24px; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,0.06); }
+        .tracking-container h1 { font-size:1.5rem; font-weight:800; margin:0 0 6px; }
+        .tracking-container h1 span { background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+        .tracking-info { color:var(--text-muted); font-size:0.95rem; margin:0 0 12px; }
+        .mode-badge { display:inline-flex; align-items:center; gap:6px; background:var(--bg-color); border:1.5px solid var(--border-color); border-radius:50px; padding:6px 16px; font-size:13px; font-weight:700; margin-bottom:28px; }
 
-        .btn-back {
-            display: inline-block;
-            margin-top: 40px;
-            padding: 14px 30px;
-            background: var(--accent-orange);
-            color: #fff;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 1rem;
-            transition: filter 0.2s, transform 0.1s;
-        }
-        .btn-back:hover { filter: brightness(1.1); transform: scale(1.03); }
+        /* Status badge */
+        .status-badge { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; border-radius:30px; font-weight:800; font-size:1.05rem; margin-bottom:32px; transition:all .4s; }
+        .status-attente { background:rgba(243,156,18,0.12); color:#f39c12; }
+        .status-prep { background:rgba(52,152,219,0.12); color:#3498db; }
+        .status-prete { background:rgba(46,204,113,0.12); color:#2ecc71; }
+        .status-terminee { background:rgba(139,69,19,0.12); color:#8B4513; }
+        .status-annulee { background:rgba(231,76,60,0.12); color:#e74c3c; }
+        .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; animation:blink 1.5s infinite; }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+        /* Timeline */
+        .timeline { display:flex; justify-content:space-between; align-items:flex-start; position:relative; margin:0 10px 36px; }
+        .timeline::before { content:''; position:absolute; top:22px; left:40px; right:40px; height:3px; background:var(--border-color); z-index:0; border-radius:2px; }
+        .timeline-progress { position:absolute; top:22px; left:40px; height:3px; background:linear-gradient(135deg,#22a722,#2ecc71); z-index:1; border-radius:2px; transition:width 0.8s ease; }
+        .tl-step { display:flex; flex-direction:column; align-items:center; position:relative; z-index:2; width:80px; }
+        .tl-dot { width:44px; height:44px; border-radius:50%; background:var(--bg-muted); border:3px solid var(--border-color); display:flex; align-items:center; justify-content:center; font-size:18px; transition:all 0.4s; }
+        .tl-dot.done { background:#22a722; border-color:#22a722; color:#fff; }
+        .tl-dot.active { background:#fff; border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 4px rgba(139,69,19,0.15); animation:pulse-step 2s infinite; }
+        .tl-dot.waiting { color:#ccc; }
+        @keyframes pulse-step { 0%,100%{box-shadow:0 0 0 4px rgba(139,69,19,0.15);} 50%{box-shadow:0 0 0 10px rgba(139,69,19,0.06);} }
+        .tl-label { margin-top:8px; font-size:0.78rem; color:var(--text-muted); font-weight:600; text-align:center; }
+        .tl-label.active-label { color:var(--accent); font-weight:800; }
+
+        /* Timer */
+        .timer { font-size:2.4rem; font-weight:800; margin:0 0 8px; font-variant-numeric:tabular-nums; }
+        .timer-label { font-size:0.85rem; color:var(--text-muted); margin-bottom:28px; }
+        .timer-green { color:#22a722; }
+        .timer-orange { color:#f39c12; }
+        .timer-red { color:#e74c3c; }
+
+        /* Buttons */
+        .btn-group { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+        .btn { padding:13px 26px; border-radius:30px; font-family:inherit; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; border:none; display:inline-flex; align-items:center; gap:6px; transition:all .2s; }
+        .btn-primary { background:linear-gradient(135deg,#8B4513,#5E2F0D); color:#fff; box-shadow:0 6px 20px rgba(139,69,19,0.3); }
+        .btn-secondary { background:var(--bg-color); border:2px solid var(--border-color); color:var(--text-main); }
+        .btn:hover { opacity:.85; transform:translateY(-1px); }
+
+        /* Toast notifications */
+        .toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+        .toast { padding:16px 24px; border-radius:14px; font-weight:700; font-size:0.9rem; color:#fff; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation:slideIn 0.4s ease, fadeOut 0.5s ease 4s forwards; display:flex; align-items:center; gap:10px; max-width:360px; }
+        .toast-prep { background:linear-gradient(135deg,#3498db,#2980b9); }
+        .toast-prete { background:linear-gradient(135deg,#2ecc71,#27ae60); }
+        .toast-terminee { background:linear-gradient(135deg,#8B4513,#5E2F0D); }
+        @keyframes slideIn { from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;} }
+        @keyframes fadeOut { to{opacity:0;transform:translateY(-10px);} }
+
+        /* Completed state */
+        .completed-message { margin:16px 0 28px; padding:20px; background:rgba(46,204,113,0.08); border:1.5px solid rgba(46,204,113,0.2); border-radius:16px; }
+        .completed-message p { margin:0; font-size:15px; font-weight:600; color:#22a722; }
+
+        @media(max-width:500px) { .tracking-container{padding:28px 18px;} .tl-step{width:60px;} .tl-dot{width:36px;height:36px;font-size:15px;} .timer{font-size:1.8rem;} }
     </style>
 </head>
 <body>
 
+<div class="toast-container" id="toast-container"></div>
+
 <div class="tracking-container">
     <h1>Suivi commande <span>#{{ order.id }}</span></h1>
-    <p class="tracking-info">{{ order.total|number_format(2, ',', ' ') }} € · {{ order.mode }}</p>
-
-    {% set statusClass = 'status-attente' %}
-    {% set s1 = 'active' %}{% set s2 = '' %}{% set s3 = '' %}
-
-    {% if order.status == 'En préparation' %}
-        {% set statusClass = 'status-prep' %}
-        {% set s1 = 'done' %}{% set s2 = 'active' %}
-    {% elseif order.status == 'Prête' %}
-        {% set statusClass = 'status-prete' %}
-        {% set s1 = 'done' %}{% set s2 = 'done' %}{% set s3 = 'active' %}
-    {% elseif order.status == 'Terminée' %}
-        {% set statusClass = 'status-terminee' %}
-        {% set s1 = 'done' %}{% set s2 = 'done' %}{% set s3 = 'done' %}
-    {% elseif order.status == 'Annulée' %}
-        {% set statusClass = 'status-annulee' %}
-    {% endif %}
-
-    <div class="status-badge {{ statusClass }}">
-        {{ order.status|upper }}
+    <p class="tracking-info">{{ order.total|number_format(2, ',', ' ') }} €</p>
+    <div class="mode-badge">
+        {% if order.mode == 'sur-place' %}🍽️ Sur Place{% else %}🛵 Emporter{% endif %}
     </div>
 
-    <div class="progress-bar">
-        <div class="step-wrap"><div class="step {{ s1 }}">1</div><div class="step-label">Envoyée</div></div>
-        <div class="step-wrap"><div class="step {{ s2 }}">2</div><div class="step-label">Préparation</div></div>
-        <div class="step-wrap"><div class="step {{ s3 }}">3</div><div class="step-label">Prête</div></div>
+    <div id="status-badge">
+        {% set sc = 'status-attente' %}
+        {% if order.status == 'En préparation' %}{% set sc = 'status-prep' %}
+        {% elseif order.status == 'Prête' %}{% set sc = 'status-prete' %}
+        {% elseif order.status == 'Terminée' %}{% set sc = 'status-terminee' %}
+        {% elseif order.status == 'Annulée' %}{% set sc = 'status-annulee' %}{% endif %}
+        <span class="status-badge {{ sc }}"><span class="live-dot"></span> {{ order.status }}</span>
     </div>
 
-    <a href="{{ path('app_root') }}" class="btn-back">🏠 Retour à l'accueil</a>
+    {# Timeline #}
+    {% set steps = ['Payée', 'En préparation', 'Prête', 'Servie'] %}
+    {% set stepIcons = ['💳', '🍳', '✅', '🎉'] %}
+    {% set currentIndex = 0 %}
+    {% if order.status == 'En préparation' %}{% set currentIndex = 1 %}
+    {% elseif order.status == 'Prête' %}{% set currentIndex = 2 %}
+    {% elseif order.status == 'Terminée' %}{% set currentIndex = 3 %}{% endif %}
+
+    <div class="timeline" id="timeline">
+        <div class="timeline-progress" id="timeline-bar" style="width: {{ currentIndex == 0 ? '0' : (currentIndex == 1 ? '33' : (currentIndex == 2 ? '66' : '100')) }}%;"></div>
+        {% for i in 0..3 %}
+        <div class="tl-step">
+            <div class="tl-dot {% if i < currentIndex %}done{% elseif i == currentIndex %}active{% else %}waiting{% endif %}" id="dot-{{ i }}">
+                {% if i < currentIndex %}✓{% else %}{{ stepIcons[i] }}{% endif %}
+            </div>
+            <div class="tl-label {% if i == currentIndex %}active-label{% endif %}" id="label-{{ i }}">{{ steps[i] }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {# Timer #}
+    <div class="timer timer-green" id="timer">00:00</div>
+    <div class="timer-label">Temps écoulé depuis la commande</div>
+
+    <div id="completed-msg" style="display:none;">
+        <div class="completed-message">
+            <p>🎉 Votre commande est prête ! Bon appétit !</p>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <a href="{{ path('app_order_confirmation', {id: order.id}) }}" class="btn btn-secondary">📋 Voir le détail</a>
+        <a href="{{ path('app_menu') }}" class="btn btn-primary">🌴 Commander à nouveau</a>
+    </div>
 </div>
+
+<script>
+    const orderId = {{ order.id }};
+    const createdAt = new Date('{{ order.createdAt|date('Y-m-d\\TH:i:sP') }}');
+    let currentStatus = '{{ order.status }}';
+    const stepLabels = ['Payée','En préparation','Prête','Servie'];
+    const stepIcons = ['💳','🍳','✅','🎉'];
+
+    const statusMap = {
+        'En attente':      {idx:0, cls:'status-attente', toast:null},
+        'En préparation':  {idx:1, cls:'status-prep',    toast:{cls:'toast-prep', msg:'🍳 Votre commande est en préparation !'}},
+        'Prête':           {idx:2, cls:'status-prete',   toast:{cls:'toast-prete', msg:'✅ Votre commande est prête !'}},
+        'Terminée':        {idx:3, cls:'status-terminee',toast:{cls:'toast-terminee', msg:'🎉 Commande terminée. Bon appétit !'}}
+    };
+
+    // ── Timer ──
+    function updateTimer() {
+        const diff = Math.floor((Date.now() - createdAt.getTime()) / 1000);
+        const mins = Math.floor(diff / 60);
+        const secs = diff % 60;
+        const el = document.getElementById('timer');
+        el.textContent = String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+        el.className = 'timer ' + (mins < 5 ? 'timer-green' : mins < 10 ? 'timer-orange' : 'timer-red');
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // ── Toast ──
+    function showToast(cls, msg) {
+        const container = document.getElementById('toast-container');
+        const div = document.createElement('div');
+        div.className = 'toast ' + cls;
+        div.innerHTML = msg;
+        container.appendChild(div);
+        // Play sound
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.15;
+            osc.start();
+            osc.stop(ctx.currentTime + 0.2);
+        } catch(e) {}
+        setTimeout(() => div.remove(), 5000);
+    }
+
+    // ── Update timeline ──
+    function updateTimeline(status) {
+        const info = statusMap[status];
+        if (!info) return;
+        const idx = info.idx;
+
+        // Progress bar
+        const bar = document.getElementById('timeline-bar');
+        bar.style.width = (idx === 0 ? 0 : idx === 1 ? 33 : idx === 2 ? 66 : 100) + '%';
+
+        // Dots & labels
+        for (let i = 0; i < 4; i++) {
+            const dot = document.getElementById('dot-' + i);
+            const label = document.getElementById('label-' + i);
+            dot.className = 'tl-dot ' + (i < idx ? 'done' : i === idx ? 'active' : 'waiting');
+            dot.textContent = i < idx ? '✓' : stepIcons[i];
+            label.className = 'tl-label' + (i === idx ? ' active-label' : '');
+        }
+
+        // Status badge
+        document.getElementById('status-badge').innerHTML =
+            '<span class="status-badge ' + info.cls + '"><span class="live-dot"></span> ' + status + '</span>';
+
+        // Completed message
+        document.getElementById('completed-msg').style.display = (idx >= 2) ? 'block' : 'none';
+    }
+
+    // ── Polling ──
+    async function pollStatus() {
+        try {
+            const r = await fetch('/api/commande/' + orderId + '/status');
+            const data = await r.json();
+            if (data.status && data.status !== currentStatus) {
+                const info = statusMap[data.status];
+                if (info && info.toast) {
+                    showToast(info.toast.cls, info.toast.msg);
+                }
+                currentStatus = data.status;
+                updateTimeline(currentStatus);
+            }
+        } catch(e) {}
+    }
+
+    setInterval(pollStatus, 5000);
+</script>
 
 </body>
 </html>

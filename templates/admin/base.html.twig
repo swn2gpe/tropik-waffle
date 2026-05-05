@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} - Tropik Waffle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3, .card-title, .section-header h2, .sub-section-header h3, .welcome-banner h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
+        :root {
+            --font-display: 'SaintRegus', sans-serif; --bg:#F8F0F5; --bg-muted:#FFFFFF; --text:#0F172A; --text-muted:#64748B; --accent:#8B4513; --accent-dark:#5E2F0D; --rose:#F5B041; --border:#E0C8D8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+        .admin-sidebar { width: 240px; background: var(--accent); color: #fff; padding: 24px 0; flex-shrink: 0; position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; }
+        .admin-sidebar h2 { padding: 0 20px 20px; font-size: 18px; border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 12px; }
+        .admin-sidebar h2 span { color: var(--rose); }
+        .admin-sidebar a { display: flex; align-items: center; gap: 10px; padding: 11px 20px; color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+        .admin-sidebar a:hover, .admin-sidebar a.active { background: rgba(255,255,255,0.1); color: #fff; }
+        .admin-sidebar a .icon { font-size: 18px; width: 24px; text-align: center; }
+        .admin-main { flex: 1; padding: 30px 40px; margin-left: 240px; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+        .admin-header h1 { font-size: 26px; font-weight: 800; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; border: none; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; box-shadow: 0 4px 12px rgba(139,69,19,0.25); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(139,69,19,0.3); }
+        .btn-danger { background: #e03131; color: #fff; }
+        .btn-danger:hover { background: #c92a2a; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .btn-back { background: var(--bg-muted); color: var(--text); border: 1px solid var(--border); }
+        .card { background: #fff; border-radius: 16px; border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+        tr:hover td { background: var(--bg-muted); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .badge-green { background: #d3f9d8; color: #2b8a3e; }
+        .badge-orange { background: #fff3bf; color: #e67700; }
+        .badge-red { background: #ffe0e0; color: #c92a2a; }
+        .badge-blue { background: #d0ebff; color: #1864ab; }
+        .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); padding: 20px; }
+        .stat-card .number { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--rose)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-card .label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14px; background: var(--bg); color: var(--text); transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .flash-success { background: #d3f9d8; color: #2b8a3e; padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; font-weight: 600; }
+        .flash-error { background: #ffe3e3; color: #c92a2a; padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; font-weight: 600; }
+        .actions { display: flex; gap: 8px; }
+        .delete-form { display: inline; }
+    </style>
+</head>
+<body>
+    <nav class="admin-sidebar">
+        <h2>🧇 Tropik <span>Admin</span></h2>
+        <a href="{{ path('admin_dashboard') }}" class="{% if app.request.get('_route') == 'admin_dashboard' %}active{% endif %}">
+            <span class="icon">📊</span> Dashboard
+        </a>
+        <a href="{{ path('admin_categories') }}" class="{% if 'categor' in app.request.get('_route') %}active{% endif %}">
+            <span class="icon">📂</span> Catégories
+        </a>
+        <a href="{{ path('admin_produits') }}" class="{% if 'produit' in app.request.get('_route') or 'gaufre' in app.request.get('_route') or 'boisson' in app.request.get('_route') or 'dessert' in app.request.get('_route') %}active{% endif %}">
+            <span class="icon">🍽️</span> Produits
+        </a>
+        <a href="{{ path('admin_ingredients') }}" class="{% if 'ingredient' in app.request.get('_route') %}active{% endif %}">
+            <span class="icon">🧀</span> Options / Ingrédients
+        </a>
+        <a href="{{ path('admin_commandes') }}" class="{% if 'commande' in app.request.get('_route') %}active{% endif %}">
+            <span class="icon">📋</span> Commandes
+        </a>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.15);margin:16px 0;">
+        <a href="{{ path('app_menu') }}"><span class="icon">🏠</span> Retour au site</a>
+    </nav>
+    <main class="admin-main">
+        {% for msg in app.flashes('success') %}
+            <div class="flash-success">✅ {{ msg }}</div>
+        {% endfor %}
+        {% for msg in app.flashes('error') %}
+            <div class="flash-error">❌ {{ msg }}</div>
+        {% endfor %}
+        {% block body %}{% endblock %}
+    </main>
+</body>
+</html>

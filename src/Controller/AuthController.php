@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\Bokit;
+use App\Entity\Gaufre;
 use App\Entity\Offer;
 use App\Entity\User;
 use App\Repository\UserRepository;
@@ -155,39 +155,6 @@ class AuthController extends AbstractController
                     $em->flush();
                     $success = 'Mot de passe mis à jour.';
                 }
-            } elseif ($action === 'add_bokit') {
-                $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
-                $name        = trim($request->request->get('name', ''));
-                $image       = trim($request->request->get('image', ''));
-                $rating      = (float) $request->request->get('rating', 4.5);
-                $description = trim($request->request->get('description', ''));
-                $price       = trim($request->request->get('price', ''));
-                $delivery    = trim($request->request->get('delivery', ''));
-                $time        = trim($request->request->get('time', ''));
-                $category    = $request->request->get('category', '');
-
-                $validCategories = ['precompose', 'custom_complet', 'custom'];
-                if (empty($name) || empty($image) || empty($description) || empty($price) || empty($category)) {
-                    $error = 'Tous les champs obligatoires (*) doivent être remplis.';
-                } elseif (!in_array($category, $validCategories, true)) {
-                    $error = 'Catégorie invalide.';
-                } elseif ($rating < 0 || $rating > 5) {
-                    $error = 'La note doit être comprise entre 0 et 5.';
-                } else {
-                    $bokit = new Bokit();
-                    $bokit->setName($name)
-                          ->setImage($image)
-                          ->setRating($rating)
-                          ->setDescription($description)
-                          ->setPrice($price)
-                          ->setDelivery($delivery ?: 'Frais de livraison : 0.99 €')
-                          ->setTime($time ?: '15-25 min')
-                          ->setCategory($category);
-                    $em->persist($bokit);
-                    $em->flush();
-                    $success = 'Bokit "' . htmlspecialchars($name) . '" ajouté avec succès !';
-                }
             } elseif ($action === 'add_gaufre') {
                 $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -208,7 +175,7 @@ class AuthController extends AbstractController
                 } elseif ($rating < 0 || $rating > 5) {
                     $error = 'La note doit être comprise entre 0 et 5.';
                 } else {
-                    $gaufre = new Bokit();
+                    $gaufre = new Gaufre();
                     $gaufre->setName($name)
                            ->setImage($image)
                            ->setRating($rating)
@@ -220,33 +187,6 @@ class AuthController extends AbstractController
                     $em->persist($gaufre);
                     $em->flush();
                     $success = 'Gaufre "' . htmlspecialchars($name) . '" ajoutée avec succès !';
-                }
-            } elseif ($action === 'add_offer') {
-                $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
-                $title        = trim($request->request->get('title', ''));
-                $theme        = trim($request->request->get('theme', ''));
-                $description  = trim($request->request->get('description', ''));
-                $priceDisplay = trim($request->request->get('price_display', ''));
-                $subDisplay   = trim($request->request->get('sub_display', ''));
-                $icon         = trim($request->request->get('icon', ''));
-                $buttonText   = trim($request->request->get('button_text', ''));
-
-                if (empty($title) || empty($theme) || empty($description) || empty($priceDisplay) || empty($icon) || empty($buttonText)) {
-                    $error = 'Veuillez remplir tous les champs obligatoires (*).';
-                } else {
-                    $offer = new Offer();
-                    $offer->setTitle($title)
-                          ->setTheme($theme)
-                          ->setDescription($description)
-                          ->setPriceDisplay($priceDisplay)
-                          ->setSubDisplay($subDisplay ?: null)
-                          ->setIcon($icon)
-                          ->setButtonText($buttonText);
-                    
-                    $em->persist($offer);
-                    $em->flush();
-                    $success = 'Offre "' . htmlspecialchars($title) . '" ajoutée avec succès !';
                 }
             } elseif ($action === 'add_card') {
                 $cardNumber = trim($request->request->get('card_number', ''));

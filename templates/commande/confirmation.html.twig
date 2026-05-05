@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,127 +6,293 @@
     <title>{{ titre }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-color:#fff; --text-main:#000; --text-muted:#545454; --bg-muted:#f3f3f3; --accent-orange:#FB8500; --border-color:#e2e2e2; --btn-bg:#000; --btn-text:#fff; }
-        [data-theme="dark"] { --bg-color:#121212; --text-main:#fff; --text-muted:#a0a0a0; --bg-muted:#2a2a2a; --accent-orange:#FB8500; --border-color:#333; --btn-bg:#fff; --btn-text:#000; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3 { font-family: 'SaintRegus', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        :root { --font-display: 'SaintRegus', sans-serif; --bg-color:#FCFBF5; --text-main:#3D2415; --text-muted:#64748B; --bg-muted:#FFFFFF; --accent:#8B4513; --border-color:#E2E8F0; }
         * { box-sizing: border-box; }
-        body { font-family:'Manrope',sans-serif; margin:0; background:var(--bg-color); color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; transition:background-color .3s,color .3s; }
-        .card { background:var(--bg-muted); border-radius:24px; padding:48px 56px; max-width:600px; width:100%; text-align:center; }
-        .check-circle { width:90px; height:90px; background:#22a722; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 28px; animation:pop .4s ease; }
+        body { font-family:'Manrope',sans-serif; margin:0; background:var(--bg-color); color:var(--text-main); display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:40px 20px; }
+        .card { background:var(--bg-muted); border-radius:24px; padding:48px 56px; max-width:650px; width:100%; }
+        .header-section { text-align:center; margin-bottom:36px; }
+        .check-circle { width:80px; height:80px; background:#22a722; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; margin:0 auto 20px; animation:pop .4s ease; color:#fff; }
         @keyframes pop { 0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);} }
-        h1 { font-size:30px; font-weight:800; margin:0 0 10px; }
-        .subtitle { color:var(--text-muted); font-size:16px; margin:0 0 32px; }
-        .order-id { background:var(--bg-color); border:1.5px dashed var(--border-color); border-radius:14px; padding:16px 24px; margin-bottom:32px; display:inline-block; }
-        .order-id span { font-size:13px; color:var(--text-muted); display:block; margin-bottom:4px; }
-        .order-id strong { font-size:22px; color:var(--accent-orange); }
-        .detail-table { width:100%; text-align:left; border-collapse:collapse; margin-bottom:28px; }
-        .detail-table th { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); padding:0 0 10px; font-weight:700; }
+        h1 { font-size:26px; font-weight:800; margin:0 0 8px; }
+        .subtitle { color:var(--text-muted); font-size:15px; margin:0; }
+        .order-id { background:var(--bg-color); border:1.5px dashed var(--border-color); border-radius:14px; padding:14px 24px; margin:20px auto; display:inline-block; }
+        .order-id span { font-size:12px; color:var(--text-muted); display:block; margin-bottom:3px; }
+        .order-id strong { font-size:20px; background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+
+        /* ── TIMELINE ── */
+        .timeline { display:flex; justify-content:space-between; align-items:flex-start; position:relative; margin:36px 0; padding:0 10px; }
+        .timeline::before { content:''; position:absolute; top:22px; left:40px; right:40px; height:3px; background:var(--border-color); z-index:0; border-radius:2px; }
+        .timeline-progress { position:absolute; top:22px; left:40px; height:3px; background:linear-gradient(135deg,#22a722,#2ecc71); z-index:1; border-radius:2px; transition:width 0.6s ease; }
+        .tl-step { display:flex; flex-direction:column; align-items:center; position:relative; z-index:2; width:80px; }
+        .tl-dot { width:44px; height:44px; border-radius:50%; background:var(--bg-muted); border:3px solid var(--border-color); display:flex; align-items:center; justify-content:center; font-size:18px; transition:all 0.3s; }
+        .tl-dot.done { background:#22a722; border-color:#22a722; color:#fff; }
+        .tl-dot.active { background:#fff; border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 4px rgba(139,69,19,0.15); animation:pulse-step 2s infinite; }
+        .tl-dot.waiting { color:#ccc; }
+        @keyframes pulse-step { 0%,100%{box-shadow:0 0 0 4px rgba(139,69,19,0.15);} 50%{box-shadow:0 0 0 8px rgba(139,69,19,0.08);} }
+        .tl-label { margin-top:8px; font-size:0.78rem; color:var(--text-muted); font-weight:600; text-align:center; }
+        .tl-label.active-label { color:var(--accent); font-weight:800; }
+
+        /* ── STATUS LIVE ── */
+        .status-live { text-align:center; margin-bottom:32px; }
+        .status-badge { display:inline-flex; align-items:center; gap:8px; padding:10px 24px; border-radius:30px; font-weight:700; font-size:0.95rem; }
+        .status-attente { background:rgba(243,156,18,0.12); color:#f39c12; }
+        .status-prep { background:rgba(52,152,219,0.12); color:#3498db; }
+        .status-prete { background:rgba(46,204,113,0.12); color:#2ecc71; }
+        .status-terminee { background:rgba(139,69,19,0.12); color:#8B4513; }
+        .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; animation:blink 1.5s infinite; }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+        /* ── TABLE ── */
+        .detail-table { width:100%; text-align:left; border-collapse:collapse; margin-bottom:24px; }
+        .detail-table th { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); padding:0 0 10px; font-weight:700; }
         .detail-table td { padding:10px 0; border-top:1px solid var(--border-color); font-size:14px; vertical-align:top; }
         .item-name { font-weight:700; }
         .item-extra { font-size:12px; color:var(--text-muted); margin-top:3px; }
         .item-removed { font-size:12px; color:#e03131; margin-top:3px; }
-        .totals { text-align:right; margin-bottom:32px; }
-        .totals-line { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; }
-        .totals-line.total { font-size:18px; font-weight:800; border-top:1.5px solid var(--border-color); padding-top:14px; margin-top:8px; }
-        .totals-line.total span:last-child { color:var(--accent-orange); }
-        .mode-badge { display:inline-flex; align-items:center; gap:8px; background:var(--bg-color); border:1.5px solid var(--border-color); border-radius:50px; padding:8px 20px; font-size:14px; font-weight:700; margin-bottom:28px; }
-        .btn-group { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
-        .btn { padding:13px 28px; border-radius:30px; font-family:inherit; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; border:none; transition:opacity .2s; display:inline-block; }
-        .btn-primary { background:var(--accent-orange); color:#fff; }
+
+        .totals { text-align:right; margin-bottom:28px; }
+        .totals-line { display:flex; justify-content:space-between; padding:5px 0; font-size:14px; }
+        .totals-line.total { font-size:17px; font-weight:800; border-top:1.5px solid var(--border-color); padding-top:12px; margin-top:6px; }
+        .totals-line.total span:last-child { background:linear-gradient(135deg,#8B4513,#F5B041);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+
+        .mode-badge { display:inline-flex; align-items:center; gap:8px; background:var(--bg-color); border:1.5px solid var(--border-color); border-radius:50px; padding:7px 18px; font-size:13px; font-weight:700; }
+        .info-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:24px; }
+
+        .note-box { background:var(--bg-color); border-radius:12px; padding:14px 18px; margin-bottom:24px; font-size:13px; text-align:left; }
+        .note-box strong { display:block; margin-bottom:4px; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); }
+
+        .btn-group { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+        .btn { padding:13px 26px; border-radius:30px; font-family:inherit; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; border:none; transition:all .2s; display:inline-flex; align-items:center; gap:6px; }
+        .btn-primary { background:linear-gradient(135deg,#8B4513,#5E2F0D); color:#fff; box-shadow:0 6px 20px rgba(139,69,19,0.3); }
         .btn-secondary { background:var(--bg-color); border:2px solid var(--border-color); color:var(--text-main); }
-        .btn:hover { opacity:.85; }
+        .btn-track { background:linear-gradient(135deg,#3498db,#2980b9); color:#fff; box-shadow:0 6px 20px rgba(52,152,219,0.3); }
+        .btn:hover { opacity:.85; transform:translateY(-1px); }
 
         /* Reviews */
-        .review-section { text-align:left;margin-top:36px;border-top:1.5px solid var(--border-color);padding-top:28px; }
-        .review-section h2 { font-size:20px;font-weight:800;margin:0 0 18px; }
-        .review-item { background:var(--bg-color);border-radius:14px;padding:16px;margin-bottom:12px; }
-        .review-item label { display:block;font-weight:700;font-size:14px;margin-bottom:8px; }
-        .stars { display:flex;gap:4px;margin-bottom:8px; }
-        .stars span { font-size:24px;cursor:pointer;color:#555;transition:color .15s; }
+        .review-section { text-align:left;margin-top:32px;border-top:1.5px solid var(--border-color);padding-top:24px; }
+        .review-section h2 { font-size:18px;font-weight:800;margin:0 0 16px; }
+        .review-item { background:var(--bg-color);border-radius:14px;padding:16px;margin-bottom:10px; }
+        .review-item label { display:block;font-weight:700;font-size:14px;margin-bottom:6px; }
+        .stars { display:flex;gap:4px;margin-bottom:6px; }
+        .stars span { font-size:22px;cursor:pointer;color:#ccc;transition:color .15s; }
         .stars span.active { color:#f9a825; }
-        .review-item textarea { width:100%;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-muted);color:var(--text-main);font-family:inherit;font-size:13px;padding:10px;resize:vertical;min-height:60px; }
-        .review-submit { margin-top:14px;background:var(--accent-orange);color:#fff;border:none;border-radius:30px;padding:12px 28px;font-weight:700;font-size:14px;cursor:pointer; }
+        .review-item textarea { width:100%;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-muted);color:var(--text-main);font-family:inherit;font-size:13px;padding:10px;resize:vertical;min-height:50px; }
+        .review-submit { margin-top:12px;background:linear-gradient(135deg,#8B4513,#5E2F0D);color:#fff;border:none;border-radius:30px;padding:11px 24px;font-weight:700;font-size:13px;cursor:pointer; }
         .review-submit:disabled { opacity:.5; }
-        .review-msg { margin-top:10px;font-size:13px;font-weight:600; }
+        .review-msg { margin-top:8px;font-size:12px;font-weight:600; }
+
+        @media(max-width:600px) { .card{padding:28px 20px;} .timeline{padding:0;} .tl-step{width:60px;} .tl-dot{width:36px;height:36px;font-size:15px;} }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="check-circle">✓</div>
-        <h1>Commande confirmée !</h1>
-        <p class="subtitle">Merci pour votre commande. Préparez-vous à vous régaler 🌴</p>
-
-        <div class="order-id">
-            <span>Numéro de commande</span>
-            <strong>#{{ order.id }}</strong>
+        <div class="header-section">
+            <div class="check-circle">✓</div>
+            <h1>Commande confirmée !</h1>
+            <p class="subtitle">Merci pour votre commande. Préparez-vous à vous régaler 🌴</p>
+            <div class="order-id">
+                <span>Numéro de commande</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
         </div>
 
-        <div class="mode-badge">
-            {% if order.mode == 'sur-place' %}🍽️ Sur Place{% else %}🛵 Emporter{% endif %}
+        {# ── TIMELINE VISUELLE ── #}
+        {% set steps = ['Payée', 'En préparation', 'Prête', 'Servie'] %}
+        {% set stepIcons = ['💳', '🍳', '✅', '🎉'] %}
+        {% set currentIndex = 0 %}
+        {% if order.status == 'En préparation' %}{% set currentIndex = 1 %}
+        {% elseif order.status == 'Prête' %}{% set currentIndex = 2 %}
+        {% elseif order.status == 'Terminée' %}{% set currentIndex = 3 %}
+        {% endif %}
+
+        <div class="timeline" id="timeline">
+            <div class="timeline-progress" id="timeline-bar" style="width: {{ currentIndex == 0 ? '0' : (currentIndex == 1 ? '33' : (currentIndex == 2 ? '66' : '100')) }}%;"></div>
+            {% for i in 0..3 %}
+            <div class="tl-step">
+                <div class="tl-dot {% if i < currentIndex %}done{% elseif i == currentIndex %}active{% else %}waiting{% endif %}">
+                    {% if i < currentIndex %}✓{% else %}{{ stepIcons[i] }}{% endif %}
+                </div>
+                <div class="tl-label {% if i == currentIndex %}active-label{% endif %}">{{ steps[i] }}</div>
+            </div>
+            {% endfor %}
         </div>
+
+        {# ── STATUS LIVE ── #}
+        <div class="status-live" id="status-live">
+            {% set sc = 'status-attente' %}
+            {% if order.status == 'En préparation' %}{% set sc = 'status-prep' %}
+            {% elseif order.status == 'Prête' %}{% set sc = 'status-prete' %}
+            {% elseif order.status == 'Terminée' %}{% set sc = 'status-terminee' %}{% endif %}
+            <span class="status-badge {{ sc }}">
+                <span class="live-dot"></span>
+                {{ order.status }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <div class="mode-badge">
+                {% if order.mode == 'sur-place' %}🍽️ Sur Place{% else %}🛵 Emporter{% endif %}
+            </div>
+            <div class="mode-badge">🕐 {{ order.createdAt|date('H:i') }}</div>
+        </div>
+
+        {% if order.deliveryAddress %}
+        <div class="note-box">
+            <strong>📍 Adresse de livraison</strong>
+            {{ order.deliveryAddress }}
+        </div>
+        {% endif %}
+
+        {% if order.customerNote %}
+        <div class="note-box">
+            <strong>📝 Instructions</strong>
+            {{ order.customerNote }}
+        </div>
+        {% endif %}
 
         <table class="detail-table">
-            <thead>
-                <tr>
-                    <th>Article</th>
-                    <th style="text-align:right">Qté</th>
-                    <th style="text-align:right">Prix</th>
-                </tr>
-            </thead>
+            <thead><tr><th>Article</th><th style="text-align:right">Qté</th><th style="text-align:right">Prix</th></tr></thead>
             <tbody>
-                {% for item in order.items %}
-                <tr>
-                    <td>
-                        <div class="item-name">{{ item.productName }}</div>
-                        {% if item.extras %}
-                            <div class="item-extra">
-                                ➕ {{ item.extras|map(e => e.name)|join(', ') }}
-                            </div>
-                        {% endif %}
-                        {% if item.removed %}
-                            <div class="item-removed">
-                                ➖ Sans : {{ item.removed|join(', ') }}
-                            </div>
-                        {% endif %}
-                    </td>
-                    <td style="text-align:right;font-weight:600">{{ item.quantity }}</td>
-                    <td style="text-align:right;font-weight:600">{{ item.lineTotal|number_format(2, ',', ' ') }} €</td>
-                </tr>
-                {% endfor %}
+            {% for item in order.items %}
+            <tr>
+                <td>
+                    <div class="item-name">{{ item.productName }}</div>
+                    {% if item.extras %}<div class="item-extra">➕ {{ item.extras|map(e => e.name)|join(', ') }}</div>{% endif %}
+                    {% if item.removed %}<div class="item-removed">➖ Sans : {{ item.removed|join(', ') }}</div>{% endif %}
+                </td>
+                <td style="text-align:right;font-weight:600">{{ item.quantity }}</td>
+                <td style="text-align:right;font-weight:600">{{ item.lineTotal|number_format(2, ',', ' ') }} €</td>
+            </tr>
+            {% endfor %}
             </tbody>
         </table>
 
         <div class="totals">
-            <div class="totals-line">
-                <span>Sous-total</span>
-                <span>{{ (order.total - order.deliveryFee + order.discount)|number_format(2, ',', ' ') }} €</span>
-            </div>
+            <div class="totals-line"><span>Sous-total</span><span>{{ (order.total - order.deliveryFee + order.discount)|number_format(2, ',', ' ') }} €</span></div>
             {% if order.discount > 0 %}
-            <div class="totals-line" style="color:#22a722;font-weight:700">
-                <span>Réduction{% if order.promoCode %} ({{ order.promoCode }}){% endif %}</span>
-                <span>−{{ order.discount|number_format(2, ',', ' ') }} €</span>
-            </div>
+            <div class="totals-line" style="color:#22a722;font-weight:700"><span>Réduction{% if order.promoCode %} ({{ order.promoCode }}){% endif %}</span><span>−{{ order.discount|number_format(2, ',', ' ') }} €</span></div>
             {% endif %}
-            <div class="totals-line">
-                <span>Livraison</span>
-                <span>{{ order.deliveryFee|number_format(2, ',', ' ') }} €</span>
-            </div>
-            <div class="totals-line total">
-                <span>Total payé</span>
-                <span>{{ order.total|number_format(2, ',', ' ') }} €</span>
-            </div>
+            <div class="totals-line"><span>Frais de service</span><span>{{ order.deliveryFee|number_format(2, ',', ' ') }} €</span></div>
+            <div class="totals-line total"><span>Total payé</span><span>{{ order.total|number_format(2, ',', ' ') }} €</span></div>
         </div>
 
         <div class="btn-group">
-            <a href="{{ path('app_menu') }}" class="btn btn-primary">🌴 Continuer mes achats</a>
+            <a href="{{ path('app_order_tracking', {id: order.id}) }}" class="btn btn-track">📡 Suivre ma commande</a>
+            <a href="{{ path('app_menu') }}" class="btn btn-primary">🌴 Commander à nouveau</a>
             {% if app.user %}
-                <a href="{{ path('app_order_history') }}" class="btn btn-secondary">📦 Mes commandes</a>
+            <a href="{{ path('app_order_history') }}" class="btn btn-secondary">📦 Mes commandes</a>
             {% endif %}
         </div>
+
+        {# ── AVIS (uniquement pour les utilisateurs connectés) ── #}
+        {% if app.user %}
+        <div class="review-section">
+            <h2>Donner votre avis</h2>
+            {% for item in order.items %}
+            <div class="review-item" id="review-{{ loop.index }}">
+                <label>{{ item.productName }}</label>
+                <div class="stars" data-review="{{ loop.index }}">
+                    {% for s in 1..5 %}<span onclick="setRating({{ loop.parent.loop.index }}, {{ s }})">★</span>{% endfor %}
+                </div>
+                <textarea placeholder="Votre commentaire (optionnel)..." id="comment-{{ loop.index }}"></textarea>
+            </div>
+            {% endfor %}
+            <button class="review-submit" id="review-btn" onclick="submitReviews()">Envoyer mes avis</button>
+            <div class="review-msg" id="review-msg"></div>
+        </div>
+        {% endif %}
     </div>
 
     <script>
-        const t = localStorage.getItem('theme');
-        if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+        const orderId = {{ order.id }};
+        const ratings = {};
+
+        function setRating(itemIdx, r) {
+            ratings[itemIdx] = r;
+            const stars = document.querySelector(`.stars[data-review="${itemIdx}"]`).children;
+            for (let i = 0; i < 5; i++) stars[i].classList.toggle('active', i < r);
+        }
+
+        async function submitReviews() {
+            const btn = document.getElementById('review-btn');
+            const msg = document.getElementById('review-msg');
+            btn.disabled = true;
+            const items = document.querySelectorAll('.review-item');
+            let sent = 0;
+            for (let i = 0; i < items.length; i++) {
+                const idx = i + 1;
+                const rating = ratings[idx] || 0;
+                if (rating === 0) continue;
+                const comment = document.getElementById('comment-' + idx).value;
+                const label = items[i].querySelector('label').textContent;
+                try {
+                    await fetch('/api/review', {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({orderId, itemName: label, rating, comment})
+                    });
+                    sent++;
+                } catch(e) {}
+            }
+            msg.textContent = sent > 0 ? '✅ Merci pour vos ' + sent + ' avis !' : '⚠️ Sélectionnez au moins une note.';
+            msg.style.color = sent > 0 ? '#22a722' : '#e67e22';
+            if (sent > 0) btn.style.display = 'none';
+            else btn.disabled = false;
+        }
+
+        // ── POLLING STATUS (notifications live) ──
+        let currentStatus = '{{ order.status }}';
+        const statusMap = {
+            'En attente': {idx:0, cls:'status-attente', icon:'📋'},
+            'En préparation': {idx:1, cls:'status-prep', icon:'🍳'},
+            'Prête': {idx:2, cls:'status-prete', icon:'✅'},
+            'Terminée': {idx:3, cls:'status-terminee', icon:'🎉'}
+        };
+        const stepLabels = ['Payée','En préparation','Prête','Servie'];
+
+        async function pollStatus() {
+            try {
+                const r = await fetch('/api/commande/' + orderId + '/status');
+                const data = await r.json();
+                if (!data.status) return;
+                if (data.status !== currentStatus) {
+                    currentStatus = data.status;
+                    updateTimeline(data.status);
+                }
+            } catch(e) {}
+        }
+
+        function updateTimeline(status) {
+            const info = statusMap[status];
+            if (!info) return;
+            const idx = info.idx;
+
+            // Timeline bar
+            const bar = document.getElementById('timeline-bar');
+            bar.style.width = (idx === 0 ? 0 : idx === 1 ? 33 : idx === 2 ? 66 : 100) + '%';
+
+            // Timeline dots
+            const dots = document.querySelectorAll('.tl-dot');
+            const labels = document.querySelectorAll('.tl-label');
+            const icons = ['💳','🍳','✅','🎉'];
+            dots.forEach((dot, i) => {
+                dot.className = 'tl-dot ' + (i < idx ? 'done' : i === idx ? 'active' : 'waiting');
+                dot.textContent = i < idx ? '✓' : icons[i];
+                labels[i].className = 'tl-label' + (i === idx ? ' active-label' : '');
+            });
+
+            // Status badge
+            const liveEl = document.getElementById('status-live');
+            liveEl.innerHTML = '<span class="status-badge ' + info.cls + '"><span class="live-dot"></span> ' + status + '</span>';
+        }
+
+        setInterval(pollStatus, 6000);
     </script>
 </body>
 </html>

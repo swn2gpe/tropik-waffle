@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,23 +6,24 @@
     <title>Connexion - Tropik Waffle</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+    </style>
+    <style>
+        h1, h2, h3, .card-title, .section-header h2, .sub-section-header h3, .welcome-banner h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
         :root {
-            --bg-color: #ffffff; --text-main: #000000; --text-muted: #545454;
-            --bg-muted: #f3f3f3; --accent-orange: #FB8500; --border-color: #e2e2e2;
-            --btn-bg: #000000; --btn-text: #ffffff;
-        }
-        [data-theme="dark"] {
-            --bg-color: #121212; --text-main: #ffffff; --text-muted: #a0a0a0;
-            --bg-muted: #2a2a2a; --accent-orange: #FB8500; --border-color: #333333;
-            --btn-bg: #ffffff; --btn-text: #000000;
+            --font-display: 'SaintRegus', sans-serif;
+            --bg-color: #FCFBF5; --text-main: #3D2415; --text-muted: #64748B;
+            --bg-muted: #FFFFFF; --accent: #8B4513; --accent-dark: #5E2F0D; --accent-rose: #8B4513; --border-color: #E2E8F0;
+            --btn-bg: #8B4513; --btn-text: #ffffff;
         }
         * { box-sizing: border-box; }
-        body { font-family: 'Manrope', sans-serif; margin: 0; background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
+        body { font-family: 'Manrope', sans-serif; margin: 0; background: #FCFBF5; color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
         header { display: flex; align-items: center; justify-content: space-between; padding: 15px 40px; border-bottom: 1px solid var(--border-color); }
-        .logo { font-size: 24px; font-weight: 800; text-decoration: none; color: var(--text-main); }
-        .logo span { color: var(--accent-orange); }
-        .theme-toggle { background: var(--bg-muted); border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        .logo { font-size: 24px; font-family: var(--font-display); letter-spacing: 1px; text-decoration: none; color: var(--text-main); }
+        .logo span { background: linear-gradient(135deg, #8B4513, #F5B041); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
         .card { background: var(--bg-muted); border-radius: 24px; padding: 48px 44px; width: 100%; max-width: 460px; }
         .card h1 { font-size: 30px; font-weight: 800; margin: 0 0 6px 0; }
         .card .subtitle { color: var(--text-muted); font-size: 15px; margin: 0 0 32px 0; }
@@ -31,19 +32,18 @@
         .form-group { margin-bottom: 18px; }
         .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
         .form-group input { width: 100%; padding: 14px 18px; border-radius: 14px; border: 1.5px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 15px; font-family: inherit; outline: none; transition: border-color 0.2s; }
-        .form-group input:focus { border-color: var(--accent-orange); }
-        .submit-btn { width: 100%; padding: 16px; background: var(--accent-orange); color: #fff; border: none; border-radius: 30px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; margin-top: 8px; transition: opacity 0.2s; }
-        .submit-btn:hover { opacity: 0.88; }
+        .form-group input:focus { border-color: #8B4513; }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #8B4513, #5E2F0D); color: #fff; border: none; border-radius: 30px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; margin-top: 8px; transition: all 0.2s; box-shadow: 0 6px 20px rgba(139,69,19,0.3); }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139,69,19,0.4); }
         .links { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
-        .links a { color: var(--accent-orange); font-weight: 700; text-decoration: none; }
+        .links a { color: #8B4513; font-weight: 700; text-decoration: none; }
         .links a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
     <header>
         <a href="{{ path('app_root') }}" class="logo">Tropik<span>Waffle</span></a>
-        <button class="theme-toggle" id="theme-toggle">🌙</button>
-    </header>
+            </header>
 
     <div class="page">
         <div class="card">
@@ -81,14 +81,7 @@
     </div>
 
     <script>
-        const toggle = document.getElementById('theme-toggle');
-        const theme = localStorage.getItem('theme') || 'light';
-        if (theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); toggle.textContent = '☀️'; }
-        toggle.addEventListener('click', () => {
-            const t = document.documentElement.getAttribute('data-theme');
-            if (t === 'dark') { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); toggle.textContent = '🌙'; }
-            else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); toggle.textContent = '☀️'; }
-        });
+
     </script>
 </body>
 </html>

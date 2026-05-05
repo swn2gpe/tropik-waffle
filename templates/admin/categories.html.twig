@@ -1,0 +1,64 @@
+{% extends 'admin/base.html.twig' %}
+{% block title %}Catégories{% endblock %}
+{% block body %}
+<div class="admin-header">
+    <h1>Catégories</h1>
+    <a href="{{ path('admin_category_new') }}" class="btn btn-primary">+ Ajouter</a>
+</div>
+
+<style>
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.cat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
+.cat-card-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--accent); color: #fff; }
+.cat-card-header h2 { font-size: 16px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
+.cat-card-header .actions { display: flex; gap: 6px; }
+.cat-card-header .btn { font-size: 12px; padding: 4px 10px; }
+.cat-card-header .btn-back { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+.cat-card-header .btn-danger { background: #c0392b; color: #fff; border: none; }
+.cat-products { padding: 0; }
+.cat-product-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.cat-product-row:last-child { border-bottom: none; }
+.cat-product-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.badge-gaufre { background: #fff3cd; color: #856404; }
+.badge-boisson { background: #cff4fc; color: #055160; }
+.badge-dessert { background: #f8d7da; color: #842029; }
+.cat-empty { padding: 20px 18px; color: var(--text-muted); font-size: 13px; font-style: italic; }
+.cat-count { background: rgba(255,255,255,0.25); border-radius: 12px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+</style>
+
+{% if categories is empty %}
+    <div class="card" style="text-align:center;color:var(--text-muted);padding:40px;">Aucune catégorie. <a href="{{ path('admin_category_new') }}">Créer la première →</a></div>
+{% else %}
+<div class="cat-grid">
+{% for cat in categories %}
+    {% set items = products[cat.id] ?? [] %}
+    <div class="cat-card">
+        <div class="cat-card-header">
+            <h2>{{ cat.icon }} {{ cat.name }} <span class="cat-count">{{ items|length }}</span></h2>
+            <div class="actions">
+                <a href="{{ path('admin_category_edit', {id: cat.id}) }}" class="btn btn-sm btn-back">✏️</a>
+                <form method="POST" action="{{ path('admin_category_delete', {id: cat.id}) }}" class="delete-form" onsubmit="return confirm('Supprimer cette catégorie ?')">
+                    <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+                </form>
+            </div>
+        </div>
+        <div class="cat-products">
+            {% if items is empty %}
+                <div class="cat-empty">Aucun produit associé</div>
+            {% else %}
+                {% for item in items %}
+                <div class="cat-product-row">
+                    <span>{{ item.name }}</span>
+                    <span style="display:flex;align-items:center;gap:8px;">
+                        <span class="cat-product-badge badge-{{ item.type|lower }}">{{ item.type }}</span>
+                        <strong>{{ item.price }}€</strong>
+                    </span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

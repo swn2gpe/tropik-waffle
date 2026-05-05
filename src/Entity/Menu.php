@@ -1,7 +1,7 @@
 <?php
-
 namespace App\Entity;
 
+use App\Entity\Category;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -57,6 +57,12 @@ class Menu
      */
     private string $badge;
 
+    /**
+     * @ORM\ManyToOne(targetEntity=Category::class)
+     * @ORM\JoinColumn(nullable=true)
+     */
+    private ?Category $mainCategory = null;
+
     // ---- Getters ----
 
     public function getId(): int { return $this->id; }
@@ -84,4 +90,7 @@ class Menu
 
     public function getBadge(): string { return $this->badge; }
     public function setBadge(string $badge): self { $this->badge = $badge; return $this; }
+
+    public function getMainCategory(): ?Category { return $this->mainCategory; }
+    public function setMainCategory(?Category $cat): self { $this->mainCategory = $cat; return $this; }
 }

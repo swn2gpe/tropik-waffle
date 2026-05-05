@@ -18,12 +18,19 @@ class StripeController extends AbstractController
     {
         $order = $orderRepo->find($id);
 
-        if (!$order || $order->getStatus() === 'Payée') {
+        if (!$order || $order->getIsPaid()) {
             return $this->redirectToRoute('app_root');
         }
 
+        // Vérifier que la commande appartient à l'utilisateur connecté (si elle en a un)
+        if ($order->getUser() && $this->getUser() && $order->getUser()->getId() !== $this->getUser()->getId()) {
+            throw $this->createAccessDeniedException();
+        }
+
         if ($request->isMethod('POST')) {
-            $order->setStatus('Payée');
+            // Après paiement, la commande passe en cuisine
+            $order->setStatus('En attente');
+            $order->setIsPaid(true);
             $em->flush();
 
             return $this->redirectToRoute('app_order_confirmation', ['id' => $order->getId()]);

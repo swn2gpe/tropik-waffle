@@ -1,0 +1,71 @@
+{% extends 'admin/base.html.twig' %}
+{% block title %}Commande #{{ order.id }}{% endblock %}
+{% block body %}
+<div class="admin-header">
+    <h1>Commande #{{ order.id }}</h1>
+    <a href="{{ path('admin_commandes') }}" class="btn btn-back">← Retour</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+    <div class="card">
+        <h3 style="margin-bottom:12px;">Informations</h3>
+        <p><strong>Date :</strong> {{ order.createdAt|date('d/m/Y à H:i') }}</p>
+        <p><strong>Client :</strong> {{ order.user ? order.user.email : 'Anonyme' }}</p>
+        <p><strong>Mode :</strong> {{ order.mode }}</p>
+        <p><strong>Statut :</strong>
+            {% if order.status == 'Payée' or order.status == 'Terminée' %}
+                <span class="badge badge-green">{{ order.status }}</span>
+            {% elseif order.status == 'Annulée' %}
+                <span class="badge badge-red">{{ order.status }}</span>
+            {% else %}
+                <span class="badge badge-orange">{{ order.status }}</span>
+            {% endif %}
+        </p>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:12px;">Récapitulatif</h3>
+        <p><strong>Sous-total :</strong> {{ (order.total - order.deliveryFee + order.discount)|number_format(2) }}€</p>
+        {% if order.discount > 0 %}
+            <p><strong>Remise :</strong> -{{ order.discount|number_format(2) }}€ {% if order.promoCode %}({{ order.promoCode }}){% endif %}</p>
+        {% endif %}
+        <p><strong>Frais de livraison :</strong> {{ order.deliveryFee|number_format(2) }}€</p>
+        <p style="font-size:20px;font-weight:800;margin-top:8px;"><strong>Total : {{ order.total|number_format(2) }}€</strong></p>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom:12px;">Articles commandés</h3>
+    <table>
+        <thead>
+            <tr><th>Produit</th><th>Prix unit.</th><th>Options</th><th>Retraits</th><th>Qté</th><th>Total ligne</th></tr>
+        </thead>
+        <tbody>
+        {% for item in order.items %}
+            <tr>
+                <td>
+                    {% if item.productImage %}<img src="{{ item.productImage }}" style="width:32px;height:32px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px;">{% endif %}
+                    <strong>{{ item.productName }}</strong>
+                </td>
+                <td>{{ item.unitPrice|number_format(2) }}€</td>
+                <td>
+                    {% if item.extras %}
+                        {% for extra in item.extras %}
+                            <span class="badge badge-orange">{{ extra.name }} +{{ extra.price|number_format(2) }}€</span>
+                        {% endfor %}
+                    {% else %}—{% endif %}
+                </td>
+                <td>
+                    {% if item.removed %}
+                        {% for r in item.removed %}
+                            <span class="badge badge-red">{{ r }}</span>
+                        {% endfor %}
+                    {% else %}—{% endif %}
+                </td>
+                <td>{{ item.quantity }}</td>
+                <td><strong>{{ item.lineTotal|number_format(2) }}€</strong></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

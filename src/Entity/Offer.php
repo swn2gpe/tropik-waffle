@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\OfferRepository;
@@ -7,6 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * @ORM\Entity(repositoryClass=OfferRepository::class)
+ * @ORM\Table(name="offre")
  */
 class Offer
 {
@@ -75,3 +75,4 @@ class Offer
     public function getButtonText(): ?string { return $this->buttonText; }
     public function setButtonText(string $buttonText): self { $this->buttonText = $buttonText; return $this; }
 }
+

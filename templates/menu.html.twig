@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -6,26 +6,44 @@
     <title>{{ titre }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype'); font-weight:600; font-stretch:normal; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype'); font-weight:600; font-stretch:condensed; font-display:swap; }
+        @font-face { font-family:'SaintRegus'; src:url('/font/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype'); font-weight:600; font-stretch:expanded; font-display:swap; }
+        h1, h2, h3, .section-title, .flash-title, .loader-text { font-family: var(--font-display); letter-spacing: 1px; }
         :root {
-            --bg-color: #ffffff;
-            --text-main: #000000;
-            --text-muted: #545454;
-            --bg-muted: #f3f3f3;
-            --accent-orange: #FB8500;
-            --border-color: #e2e2e2;
-            --btn-bg: #000000;
+            --bg-color: #FDFAF6;
+            --bg-surface: #FFFFFF;
+            --text-main: #3D2415;
+            --text-secondary: #6B4F3A;
+            --text-muted: #9C8570;
+            --bg-muted: #F7F0E8;
+            --accent-orange: #D4942A;
+            --accent-hover: #B87E20;
+            --accent-light: #FFF6E8;
+            --accent-dark: #6B3810;
+            --border-color: #EDE3D8;
+            --btn-bg: #3D2415;
             --btn-text: #ffffff;
             --sidebar-width: 220px;
+            --font-display: 'SaintRegus', 'Manrope', sans-serif;
+            --shadow-xs: 0 1px 2px rgba(61,36,21,0.04);
+            --shadow-sm: 0 1px 3px rgba(61,36,21,0.05), 0 4px 12px rgba(61,36,21,0.03);
+            --shadow-md: 0 2px 4px rgba(61,36,21,0.04), 0 8px 24px rgba(61,36,21,0.06);
         }
         [data-theme="dark"] {
-            --bg-color: #121212;
-            --text-main: #ffffff;
-            --text-muted: #a0a0a0;
-            --bg-muted: #2a2a2a;
-            --accent-orange: #FB8500;
-            --border-color: #333333;
-            --btn-bg: #ffffff;
-            --btn-text: #000000;
+            --bg-color: #161008;
+            --bg-surface: #1E160E;
+            --text-main: #F2E6D6;
+            --text-secondary: #C8B49E;
+            --text-muted: #8A7560;
+            --bg-muted: #241A10;
+            --accent-orange: #E8A838;
+            --accent-hover: #F0B850;
+            --accent-light: #2A1E10;
+            --accent-dark: #E8A838;
+            --border-color: #342618;
+            --btn-bg: #E8A838;
+            --btn-text: #161008;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Manrope', sans-serif; margin: 0; background: var(--bg-color); color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
@@ -34,10 +52,15 @@
         header {
             display: flex; align-items: center; justify-content: space-between;
             padding: 14px 30px; border-bottom: 1px solid var(--border-color);
-            position: sticky; top: 0; background: var(--bg-color); z-index: 200;
+            position: sticky; top: 0;
+            background: rgba(253,250,246,0.88);
+            backdrop-filter: blur(20px) saturate(1.8);
+            -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            z-index: 200;
             transition: background-color 0.3s, border-color 0.3s;
         }
-        .logo { font-size: 22px; font-weight: 800; text-decoration: none; color: var(--text-main); white-space: nowrap; }
+        [data-theme="dark"] header { background: rgba(22,16,8,0.88); }
+        .logo { font-size: 22px; font-weight: 800; font-family: var(--font-display); text-decoration: none; color: var(--text-main); white-space: nowrap; letter-spacing: 1.5px; }
         .logo span { color: var(--accent-orange); }
         .header-search { display:flex;align-items:center;background:var(--bg-muted);border-radius:30px;padding:0 16px;gap:8px;flex:1;max-width:420px;margin:0 24px;border:1.5px solid transparent;transition:border-color .3s,background-color .3s; }
         .header-search:focus-within { border-color:var(--accent-orange); }
@@ -47,9 +70,9 @@
         .header-search .search-clear { background:none;border:none;cursor:pointer;font-size:14px;color:var(--text-muted);padding:0;display:none;flex-shrink:0; }
         .header-search .search-clear.visible { display:block; }
         .header-right { display: flex; align-items: center; gap: 10px; }
-        .badge-fidelity { display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#ff9a00,#ff6d00);color:#fff;padding:7px 14px;border-radius:30px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;transition:transform .2s; }
-        .badge-fidelity:hover { transform:scale(1.05); }
-        .notif-btn { position:relative;background:var(--bg-muted);border:none;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .3s; }
+        .badge-fidelity { display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--accent-orange),var(--accent-hover));color:#fff;padding:7px 14px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap;text-decoration:none;transition:transform .2s, box-shadow .2s;box-shadow:var(--shadow-sm); }
+        .badge-fidelity:hover { transform:scale(1.03);box-shadow:var(--shadow-md); }
+        .notif-btn { position:relative;background:var(--bg-muted);border:1px solid var(--border-color);border-radius:12px;width:42px;height:42px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .3s; }
         .notif-btn .notif-dot { position:absolute;top:6px;right:6px;width:9px;height:9px;background:#e03131;border-radius:50%;border:2px solid var(--bg-color);display:none; }
         .notif-btn .notif-dot.active { display:block; }
         .notif-panel { position:absolute;top:52px;right:0;width:320px;background:var(--bg-muted);border:1.5px solid var(--border-color);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:300;display:none;overflow:hidden; }
@@ -61,10 +84,11 @@
         .notif-item:last-child { border-bottom:none; }
         .notif-item .notif-time { color:var(--text-muted);font-size:11px;margin-top:4px; }
         .notif-empty { padding:30px 18px;text-align:center;color:var(--text-muted);font-size:13px; }
-        .theme-toggle { background: var(--bg-muted); border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.3s; }
-        .header-btn { background: var(--bg-muted); color: var(--text-main); padding: 9px 18px; border-radius: 30px; text-decoration: none; font-weight: 700; font-size: 14px; border: none; cursor: pointer; font-family: inherit; transition: filter 0.2s; white-space: nowrap; }
+        .theme-toggle { background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 12px; width: 42px; height: 42px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.3s; }
+        .header-btn { background: var(--bg-muted); color: var(--text-main); padding: 9px 18px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid var(--border-color); cursor: pointer; font-family: inherit; transition: filter 0.2s; white-space: nowrap; }
         .header-btn:hover { filter: brightness(0.9); }
-        .cart-btn { background: var(--btn-bg); color: var(--btn-text); padding: 9px 18px; border-radius: 30px; text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; transition: background-color 0.3s, color 0.3s; }
+        .cart-btn { background: var(--btn-bg); color: var(--btn-text); padding: 9px 18px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; transition: opacity 0.2s; box-shadow: var(--shadow-sm); }
+        .cart-btn:hover { opacity: 0.88; }
 
         /* ── Page Layout ── */
         .page-layout {
@@ -98,7 +122,7 @@
             color: var(--text-muted); transition: all 0.15s;
         }
         .sidebar-item:hover { background: var(--bg-muted); color: var(--text-main); }
-        .sidebar-item.active { background: var(--accent-orange); color: #fff; }
+        .sidebar-item.active { background: var(--accent-orange); color: #fff; box-shadow: var(--shadow-sm); }
         .sidebar-item .icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
         .sidebar-divider { height: 1px; background: var(--border-color); margin: 8px 0; }
 
@@ -126,10 +150,11 @@
             gap: 20px;
             margin-bottom: 32px;
             padding: 24px 28px;
-            background: linear-gradient(135deg, var(--accent-orange), #e07400);
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-hover));
             border-radius: 20px;
             color: #fff;
             flex-wrap: wrap;
+            box-shadow: var(--shadow-md);
         }
         .welcome-left h2 { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
         .welcome-left p { font-size: 13px; margin: 0; opacity: .85; }
@@ -181,7 +206,7 @@
         .carousel-nav { display: flex; gap: 10px; }
         .carousel-btn {
             background: var(--bg-muted); border: 1.5px solid var(--border-color);
-            color: var(--text-color); border-radius: 50%;
+            color: var(--text-main); border-radius: 50%;
             width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: all 0.2s; font-size: 16px;
         }
@@ -232,19 +257,22 @@
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
         .menu-section { margin-bottom: 50px; }
 
-        .card { cursor: pointer; text-decoration: none; color: inherit; display: block; position: relative; }
-        .card-img { width: 100%; aspect-ratio: 4/3; border-radius: 15px; object-fit: cover; object-position: center; margin-bottom: 12px; }
+        .card { cursor: pointer; text-decoration: none; color: inherit; display: flex; flex-direction: column; position: relative; background: var(--bg-surface); border-radius: 16px; padding: 0; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); transition: transform .25s, box-shadow .25s; height: 100%; }
+        .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .card-img { width: 100%; aspect-ratio: 4/3; border-radius: 0; object-fit: cover; object-position: center; margin-bottom: 0; display: block; }
+        .card-header, .card-info, .card-footer { padding: 0 14px; }
+        .card-header { padding-top: 14px; }
         .fav-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.45); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; transition: transform 0.2s, background 0.2s; line-height: 1; }
         .fav-btn:hover { transform: scale(1.15); background: rgba(0,0,0,0.6); }
         .fav-btn.active { background: rgba(220,38,38,0.85); }
-        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 12px; }
         .card-title { font-size: 17px; font-weight: 700; margin: 0; }
-        .card-rating { background: var(--bg-muted); padding: 4px 8px; border-radius: 50px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+        .card-rating { background: var(--bg-muted); padding: 4px 8px; border-radius: 50px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
         .card-info { color: var(--text-muted); font-size: 13px; margin: 0 0 4px 0; }
-        .card-badge { display: inline-block; background: var(--accent-orange); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 50px; margin-bottom: 8px; }
-        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-        .add-btn { background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 50px; padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
-        .add-btn:hover { opacity: 0.8; }
+        .card-badge { display: inline-block; background: var(--accent-orange); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 50px; margin: 0 14px 8px 14px; align-self: flex-start; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-bottom: 14px; }
+        .add-btn { background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 12px; padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s, transform 0.15s; }
+        .add-btn:hover { opacity: 0.85; transform: translateY(-1px); }
         .add-btn.added { background: #22a722; color: #fff; }
 
         /* ── Section visible/cachée ── */
@@ -287,6 +315,13 @@
         .modal-body { padding: 20px 24px 30px 24px; }
         .modal-section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 0 0 12px; }
         .extras-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        
+        /* Personnalisation de la barre de défilement pour la liste des options */
+        .extras-grid::-webkit-scrollbar { width: 6px; }
+        .extras-grid::-webkit-scrollbar-track { background: var(--bg-color); border-radius: 10px; }
+        .extras-grid::-webkit-scrollbar-thumb { background: #d0d5dc; border-radius: 10px; }
+        .extras-grid::-webkit-scrollbar-thumb:hover { background: #b0b5bc; }
+
         .extra-item {
             display: flex; align-items: center; gap: 12px;
             background: var(--bg-muted); border-radius: 12px; padding: 12px 16px;
@@ -316,7 +351,7 @@
         .modal-add-btn {
             display: block; width: 100%; padding: 15px; text-align: center;
             background: var(--accent-orange); color: #fff; border: none;
-            border-radius: 50px; font-size: 16px; font-weight: 800;
+            border-radius: 14px; font-size: 16px; font-weight: 800;
             cursor: pointer; font-family: inherit; transition: opacity .2s;
         }
         .modal-add-btn:hover { opacity: .88; }
@@ -437,6 +472,10 @@
             <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">🌙</button>
             {% if app.user %}
                 <a href="{{ path('app_profil') }}" class="header-btn">👤 {{ app.user.firstName ?? app.user.email }}</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_dashboard') }}" class="header-btn">🛠️ Admin</a>
+                    <a href="{{ path('app_kitchen_dashboard') }}" class="header-btn">👩‍🍳 Cuisine</a>
+                {% endif %}
             {% else %}
                 <a href="{{ path('app_login') }}" class="header-btn">🔑 Connexion</a>
             {% endif %}
@@ -736,7 +775,26 @@
 
             {# ── Section Sucrés & Desserts ── #}
             <div class="content-section" id="section-desserts">
-                <div class="section-header"><h2>🧇 {{ sectionDessertTitle }}</h2></div>
+                <div class="section-header"><h2>🧇 Gaufres Sucrées</h2></div>
+                <div class="grid">
+                    {% for item in sucreeItems %}
+                    <div class="card">
+                        <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ item.name }}</h3>
+                            <div class="card-rating">⭐ {{ item.rating }}</div>
+                        </div>
+                        <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                        <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                        <div class="card-footer">
+                            <div class="card-price">{{ item.price }}</div>
+                            <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', 'gaufres_sucrees')">&#x1F6D2; Personnaliser</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="section-header" style="margin-top:40px;"><h2>🥤 Milkshakes & Desserts</h2></div>
                 <div class="grid">
                     {% for item in dessertItems %}
                     <div class="card">
@@ -760,11 +818,111 @@
 
             {# ── Section Menus Colabo ── #}
             <div class="content-section" id="section-colabo">
+                <div class="section-header" style="margin-bottom: 2rem;">
+                    <h2>🤝 Menus Colabo</h2>
+                </div>
+
+                {% if colaboItems|length > 0 %}
+                    {# --- Séparation par collaborateur --- #}
+                    {% set empireItems = [] %}
+                    {% set ambrosiaItems = [] %}
+                    {% set tropikItems = [] %}
+
+                    {% for item in colaboItems %}
+                        {% if 'empire' in item.image %}
+                            {% set empireItems = empireItems|merge([item]) %}
+                        {% elseif 'zen' in item.image or 'waffle-crunch' in item.image or 'wok' in item.image %}
+                            {% set ambrosiaItems = ambrosiaItems|merge([item]) %}
+                        {% else %}
+                            {% set tropikItems = tropikItems|merge([item]) %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {# L'Empire #}
+                    {% if empireItems|length > 0 %}
+                    <h3 style="margin-top: 2rem; margin-bottom: 1.5rem; color: var(--accent-orange); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                        🥢 L'Empire <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">(Restaurant chinois)</span>
+                    </h3>
+                    <div class="grid" style="margin-bottom: 3rem;">
+                        {% for item in empireItems %}
+                        <div class="card">
+                            <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                            <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                            <div class="card-header">
+                                <h3 class="card-title">{{ item.name }}</h3>
+                                <div class="card-rating">⭐ {{ item.rating }}</div>
+                            </div>
+                            <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                            <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                            <div class="card-footer">
+                                <div class="card-price">{{ item.price }}</div>
+                                {% set modalCat = ('Sésame' in item.name) ? 'gaufres_sucrees' : 'salee' %}
+                                <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ modalCat|e('js') }}')">&#x1F6D2; Personnaliser</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {# Ambrosia #}
+                    {% if ambrosiaItems|length > 0 %}
+                    <h3 style="margin-top: 2rem; margin-bottom: 1.5rem; color: var(--accent-orange); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                        🥗 Ambrosia <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">(Bar à salades)</span>
+                    </h3>
+                    <div class="grid" style="margin-bottom: 3rem;">
+                        {% for item in ambrosiaItems %}
+                        <div class="card">
+                            <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                            <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                            <div class="card-header">
+                                <h3 class="card-title">{{ item.name }}</h3>
+                                <div class="card-rating">⭐ {{ item.rating }}</div>
+                            </div>
+                            <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                            <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                            <div class="card-footer">
+                                <div class="card-price">{{ item.price }}</div>
+                                {% set modalCat = ('Sésame' in item.name) ? 'gaufres_sucrees' : 'salee' %}
+                                <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ modalCat|e('js') }}')">&#x1F6D2; Personnaliser</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {# TropikWaffle #}
+                    {% if tropikItems|length > 0 %}
+                    <h3 style="margin-top: 2rem; margin-bottom: 1.5rem; color: var(--accent-orange); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                        🌴 TropikWaffle <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">(Créations tropicales)</span>
+                    </h3>
+                    <div class="grid">
+                        {% for item in tropikItems %}
+                        <div class="card">
+                            <button class="fav-btn" onclick="event.stopPropagation();toggleFav('{{ item.name|e('js') }}','{{ item.image|e('js') }}','{{ item.price|e('js') }}',this)" title="Favori">🤍</button>
+                            <img src="{{ item.image }}" alt="{{ item.name }}" class="card-img">
+                            <div class="card-header">
+                                <h3 class="card-title">{{ item.name }}</h3>
+                                <div class="card-rating">⭐ {{ item.rating }}</div>
+                            </div>
+                            <p class="card-info" style="margin-bottom: 8px;">{{ item.description }}</p>
+                            <p class="card-info">{{ item.delivery }} • {{ item.time }}</p>
+                            <div class="card-footer">
+                                <div class="card-price">{{ item.price }}</div>
+                                {% set modalCat = ('Sésame' in item.name) ? 'gaufres_sucrees' : 'sucree' %}
+                                <button class="add-btn" data-modal-name="{{ item.name|e('html_attr') }}" onclick="openCustomModal('{{ item.name|e('js') }}', '{{ item.image|e('js') }}', '{{ item.price|e('js') }}', '{{ item.description|e('js') }}', '{{ modalCat|e('js') }}')">&#x1F6D2; Personnaliser</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                {% else %}
                 <div class="coming-soon">
                     <div class="cs-icon">🤝</div>
                     <h3>Menus Colabo</h3>
                     <p>Des menus en collaboration avec des créateurs et artistes locaux.<br>Bientôt disponible !</p>
                 </div>
+                {% endif %}
             </div>
 
             {# ── Section Avantages ── #}
@@ -1029,28 +1187,23 @@
         window.slideCarousel2 = d => { const c = document.getElementById('ticketsCarousel2'); c?.scrollBy({left:d*316,behavior:'smooth'}); };
 
         // ── Modal de personnalisation ──────────────────────────────────────────
+        // Suppléments gérés en admin (type=supplement, available=true)
+        const DB_SUPPLEMENTS = [
+            {% for s in supplements %}{ icon:'⭐', name:{{ s.name|json_encode|raw }}, price:{{ s.price|default('0') }} }{{ not loop.last ? ',' : '' }}
+            {% else %}{ icon:'🥚', name:'Oeuf au plat', price:1.00 },{ icon:'🧀', name:'Fromage supplémentaire', price:1.50 },{ icon:'🥓', name:'Bacon Fumé', price:2.00 },{ icon:'🥑', name:'Avocat', price:1.50 }
+            {% endfor %}
+        ];
+        // Toppings gérés en admin (type=topping, available=true)
+        const DB_TOPPINGS = [
+            {% for t in toppings %}{ icon:'🌟', name:{{ t.name|json_encode|raw }}, price:{{ t.price|default('0') }} }{{ not loop.last ? ',' : '' }}
+            {% else %}{ icon:'🍦', name:'Chantilly', price:0.50 },{ icon:'🍓', name:'Coulis de fruits', price:0.00 }
+            {% endfor %}
+        ];
+
         const EXTRAS_BY_CATEGORY = {
-            default: [
-                { icon:'🥚', name:'Oeuf',              price:0.50 },
-                { icon:'🧀', name:'Fromage',            price:0.80 },
-                { icon:'🥑', name:'Avocat',             price:1.20 },
-                { icon:'🥓', name:'Lardons',            price:1.00 },
-                { icon:'🌶️', name:'Piment',              price:0.30 },
-                { icon:'🍅', name:'Tomate',              price:0.30 },
-            ],
-            salee: [
-                { icon:'🥚', name:'Oeuf miroir',        price:1.00 },
-                { icon:'🧀', name:'Extra Fromage',      price:1.50 },
-                { icon:'🥑', name:'Avocat',             price:1.20 },
-                { icon:'🥓', name:'Bacon croustillant', price:1.50 },
-                { icon:'🌶️', name:'Piment doux',        price:0.30 },
-            ],
-            sucree_salee: [
-                { icon:'🍯', name:'Extra Miel',         price:0.80 },
-                { icon:'🧀', name:'Extra Fromage',      price:1.50 },
-                { icon:'🥓', name:'Bacon croustillant', price:1.50 },
-                { icon:'🥚', name:'Oeuf miroir',        price:1.00 },
-            ],
+            default:                DB_SUPPLEMENTS,
+            salee:                  DB_SUPPLEMENTS,
+            sucree_salee:           DB_SUPPLEMENTS,
             menus: [
                 { icon:'🥤', name:'Grande Boisson',     price:1.50 },
                 { icon:'🍟', name:'Extra Frites',       price:2.00 },
@@ -1060,44 +1213,32 @@
             boissons: [
                 { icon:'🧊', name:'Glaçons extra',      price:0.00 },
                 { icon:'🍬', name:'Sirop de canne',     price:0.50 },
-                { icon:'🥛', name:'Lait d\'avoine',     price:0.50 },
+                { icon:'🥛', name:"Lait d'avoine",      price:0.50 },
                 { icon:'☕', name:'Double shot',         price:0.80 },
                 { icon:'🍦', name:'Chantilly',           price:0.50 },
             ],
-            milkshakes: [
+            milkshakes: DB_TOPPINGS.length ? DB_TOPPINGS : [
                 { icon:'🍦', name:'Chantilly extra',    price:0.50 },
                 { icon:'🍫', name:'Sauce chocolat',     price:0.50 },
                 { icon:'🍓', name:'Coulis fraises',     price:0.70 },
                 { icon:'🍪', name:'Topping cookies',    price:0.80 },
-                { icon:'🥜', name:'P⭐te noisette',      price:0.80 },
             ],
-            gaufres_sucrees: [
+            gaufres_sucrees: DB_TOPPINGS.length ? DB_TOPPINGS : [
                 { icon:'🍨', name:'Boule de glace',     price:1.50 },
                 { icon:'🍫', name:'Sauce chocolat',     price:0.50 },
                 { icon:'🍓', name:'Coulis fraises',     price:0.70 },
                 { icon:'🍌', name:'Banane',             price:0.50 },
-                { icon:'🥜', name:'P⭐te noisette',      price:0.80 },
                 { icon:'🍦', name:'Chantilly extra',    price:0.50 },
             ],
         };
 
         const REMOVE_BY_CATEGORY = {
-            default:         ['Oignon','Salade','Tomate','Cornichons','Sauce','Piment','Ail','Mayonnaise'],
-            salee:           ['Oignons','Herbes / Ciboulette','Piment','Sauce','Fromage'],
-            sucree_salee:    ['Miel / Sirop', 'Noix / Noix de pécan', 'Bacon / Charcuterie'],
-            boissons:        ['Sucre','Lait','Mousse de lait','Sirop'],
-            milkshakes:      ['Chantilly','Sauce chocolat','Topping'],
-            gaufres_sucrees: [
-                { icon:'??', name:'Boule de glace',     price:1.50 },
-                { icon:'??', name:'Sauce chocolat',     price:0.50 },
-                { icon:'??', name:'Coulis fraises',     price:0.70 },
-                { icon:'??', name:'Banane',             price:0.50 },
-                { icon:'??', name:'Pte noisette',      price:0.80 },
-                { icon:'??', name:'Chantilly extra',    price:0.50 },
-            ],
-            boissons_industrielles: [
-                { icon:'??', name:'Glaons extra',      price:0.00 },
-            ],
+            default:                ['Oignon','Salade','Tomate','Cornichons','Sauce','Piment','Ail','Mayonnaise'],
+            salee:                  ['Oignons','Herbes / Ciboulette','Piment','Sauce','Fromage'],
+            sucree_salee:           ['Miel / Sirop', 'Noix / Noix de pécan', 'Bacon / Charcuterie'],
+            boissons:               ['Sucre','Lait','Mousse de lait','Sirop'],
+            milkshakes:             ['Chantilly','Sauce chocolat','Topping'],
+            gaufres_sucrees:        ['Boule de glace','Sauce chocolat','Coulis fraises','Banane','Pâte noisette','Chantilly extra'],
             boissons_industrielles: [],
         };
 
@@ -1114,7 +1255,7 @@
             boissons:        'Options à retirer',
             milkshakes:      'Retirer des toppings',
             gaufres_sucrees: 'Retirer des toppings',
-            boissons_industrielles: 'Options  retirer',
+            boissons_industrielles: 'Options à retirer',
         };
 
         let modalItem    = null;
@@ -1127,8 +1268,28 @@
         let menuSelectionsChoices = {};
 
         const WIZARD_OPTIONS = {
-            gaufres: [
+            gaufres_toutes: [
+                {% for item in saleeItems|merge(mixteItems|default([]))|merge(sucreeItems|default([])) %}
+                { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            gaufres_salees_mixtes: [
                 {% for item in saleeItems|merge(mixteItems|default([])) %}
+                { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            gaufres_mixtes: [
+                {% for item in mixteItems|default([]) %}
+                { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            gaufres_salees: [
+                {% for item in saleeItems %}
+                { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endfor %}
+            ],
+            sucrees: [
+                {% for item in sucreeItems|default([]) %}
                 { icon:'🧇', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
                 {% endfor %}
             ],
@@ -1147,38 +1308,69 @@
                 { icon:'{{ bIcon }}', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
                 {% endfor %}
             ],
+            jus: [
+                {% for item in boissonsItems %}
+                {% if 'Jus' in item.name %}
+                { icon:'🧃', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endif %}
+                {% endfor %}
+            ],
             desserts: [
                 {% for item in dessertItems %}
                 {% set dIcon = '🍰' %}
                 {% if 'Milkshake' in item.name %}{% set dIcon = '🥤' %}{% elseif 'Gaufre' in item.name %}{% set dIcon = '🧇' %}{% endif %}
                 { icon:'{{ dIcon }}', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
                 {% endfor %}
+            ],
+            milkshakes: [
+                {% for item in dessertItems %}
+                {% if 'Milkshake' in item.name %}
+                { icon:'🥤', name:'{{ item.name|e('js') }}', price:0 }{{ not loop.last ? ',' : '' }}
+                {% endif %}
+                {% endfor %}
             ]
         };
 
         function getMenuStepsFor(menuName, desc) {
             let config = [];
-            let theDesc = desc.toLowerCase();
+            let nameLower = menuName.toLowerCase();
             
-            if (theDesc.includes('gaufre au choix') || theDesc.includes('choix de gaufre') || !theDesc.includes('gaufre') || theDesc.includes('gaufre antillaise')) {
-                 config.push({ key: 'gaufre', title: 'Choisissez votre Gaufre', options: WIZARD_OPTIONS.gaufres });
+            if (nameLower.includes('midi express')) {
+                config.push({ key: 'gaufre', title: 'Votre Gaufre Classique', options: WIZARD_OPTIONS.gaufres_salees });
+                config.push({ key: 'boisson', title: 'Votre Boisson 33cl', options: WIZARD_OPTIONS.boissons });
+            } 
+            else if (nameLower.includes('gourmet')) {
+                config.push({ key: 'gaufre', title: 'Votre Gaufre Salée ou Mixte', options: WIZARD_OPTIONS.gaufres_salees_mixtes });
+                config.push({ key: 'boisson', title: 'Votre Boisson', options: WIZARD_OPTIONS.boissons });
+                config.push({ key: 'gaufre_sucree', title: 'Votre Gaufre Sucrée', options: (WIZARD_OPTIONS.sucrees.length > 0 ? WIZARD_OPTIONS.sucrees : WIZARD_OPTIONS.desserts) });
+            }
+            else if (nameLower.includes('ultimate')) {
+                config.push({ key: 'gaufre', title: 'Votre Gaufre au choix', options: WIZARD_OPTIONS.gaufres_toutes });
+                config.push({ key: 'boisson', title: 'Votre Boisson', options: WIZARD_OPTIONS.boissons });
+                config.push({ key: 'milkshake', title: 'Votre Milkshake', options: (WIZARD_OPTIONS.milkshakes.length > 0 ? WIZARD_OPTIONS.milkshakes : WIZARD_OPTIONS.desserts) });
+            }
+            else if (nameLower.includes('brunch antillais')) {
+                config.push({ key: 'gaufre_mixte', title: 'Votre Gaufre (Sucrée-Salée)', options: (WIZARD_OPTIONS.gaufres_mixtes.length > 0 ? WIZARD_OPTIONS.gaufres_mixtes : WIZARD_OPTIONS.gaufres_salees_mixtes) }); 
+                config.push({ key: 'jus', title: 'Votre Jus Local', options: (WIZARD_OPTIONS.jus.length > 0 ? WIZARD_OPTIONS.jus : WIZARD_OPTIONS.boissons) });
+                config.push({ key: 'gaufre_sucree', title: 'Votre Gaufre Sucrée', options: (WIZARD_OPTIONS.sucrees.length > 0 ? WIZARD_OPTIONS.sucrees : WIZARD_OPTIONS.desserts) });
+            }
+            else if (nameLower.includes('plaisir sucré') || nameLower.includes('plaisir sucre')) {
+                config.push({ key: 'gaufre_sucree', title: 'Votre Gaufre Sucrée', options: (WIZARD_OPTIONS.sucrees.length > 0 ? WIZARD_OPTIONS.sucrees : WIZARD_OPTIONS.desserts) });
+                config.push({ key: 'milkshake', title: 'Votre Milkshake', options: (WIZARD_OPTIONS.milkshakes.length > 0 ? WIZARD_OPTIONS.milkshakes : WIZARD_OPTIONS.desserts) });
+            }
+            else if (nameLower.includes('famille')) {
+                for (let i = 1; i <= 4; i++) {
+                    config.push({ key: 'gaufre_'+i, title: `Gaufre ${i}/4`, options: WIZARD_OPTIONS.gaufres_toutes });
+                }
+                for (let i = 1; i <= 4; i++) {
+                    config.push({ key: 'boisson_'+i, title: `Boisson ${i}/4`, options: WIZARD_OPTIONS.boissons });
+                }
+            }
+            else {
+                config.push({ key: 'gaufre', title: 'Choisissez votre Gaufre', options: WIZARD_OPTIONS.gaufres_toutes });
+                config.push({ key: 'boisson', title: 'Choisissez votre Boisson', options: WIZARD_OPTIONS.boissons });
             }
 
-            if (theDesc.includes('accompagnement')) {
-                config.push({ key: 'accompagnement', title: 'Choisissez votre Accompagnement', options: WIZARD_OPTIONS.accompagnements });
-            } 
-            if (theDesc.includes('dessert') || theDesc.includes('brownie') || theDesc.includes('flan') || theDesc.includes('sorbet') || theDesc.includes('chichi') || theDesc.includes('kassav')) {
-                config.push({ key: 'dessert', title: 'Choisissez votre Dessert', options: WIZARD_OPTIONS.desserts });
-            }
-            if (theDesc.includes('boisson') || theDesc.includes('jus') || theDesc.includes('café') || theDesc.includes('planteur') || theDesc.includes('smoothie') || theDesc.includes('limonade') || theDesc.includes('thé')) {
-                config.push({ key: 'boisson', title: 'Choisissez votre Boisson', options: WIZARD_OPTIONS.boissons });
-            }
-            
-            // Fallback générique si rien trouvé
-            if (config.length === 0) {
-                config.push({ key: 'accompagnement', title: 'Choisissez votre Accompagnement', options: WIZARD_OPTIONS.accompagnements });
-                config.push({ key: 'boisson', title: 'Choisissez votre Boisson', options: WIZARD_OPTIONS.boissons });
-            }
             // Ajouter de l'ordre au titre
             config.forEach((c, idx) => {
                 c.title = `Étape ${idx + 1}/${config.length} : ${c.title}`;
@@ -1191,15 +1383,37 @@
             document.getElementById('extras-section-title').textContent = step.title;
             
             const grid = document.getElementById('extras-grid');
-            grid.innerHTML = step.options.map((e, i) => {
-                let isSelected = menuSelectionsChoices[currentMenuStepCounter] === i;
-                let selClass = isSelected ? 'selected' : '';
-                return `<div class="extra-item ${selClass}" id="menu-opt-${i}" onclick="selectMenuOption(${i})">
-                    <span class="extra-icon">${escHtmlModal(e.icon)}</span>
-                    <span class="extra-label">${escHtmlModal(e.name)}</span>
-                    <span class="extra-price" style="margin-left: auto;">${e.price > 0 ? '+' + e.price.toFixed(2) + ' €' : '<small>Inclus</small>'}</span>
-                </div>`;
-            }).join('');
+
+            if (step.key.includes('gaufre') || step.options.length > 8) {
+                // Au lieu du select natif inesthétique, on utilise une liste défilante stylisée avec les boutons
+                grid.style.maxHeight = '280px';
+                grid.style.overflowY = 'auto';
+                grid.style.paddingRight = '6px';
+                
+                grid.innerHTML = step.options.map((e, i) => {
+                    let isSelected = menuSelectionsChoices[currentMenuStepCounter] === i;
+                    let selClass = isSelected ? 'selected' : '';
+                    return `<div class="extra-item ${selClass}" id="menu-opt-${i}" onclick="selectMenuOption(${i})">
+                        <span class="extra-icon">${escHtmlModal(e.icon)}</span>
+                        <span class="extra-label">${escHtmlModal(e.name)}</span>
+                        <span class="extra-price" style="margin-left: auto;">${e.price > 0 ? '+' + e.price.toFixed(2) + ' €' : '<small>Inclus</small>'}</span>
+                    </div>`;
+                }).join('');
+            } else {
+                grid.style.maxHeight = 'none';
+                grid.style.overflowY = 'visible';
+                grid.style.paddingRight = '0px';
+
+                grid.innerHTML = step.options.map((e, i) => {
+                    let isSelected = menuSelectionsChoices[currentMenuStepCounter] === i;
+                    let selClass = isSelected ? 'selected' : '';
+                    return `<div class="extra-item ${selClass}" id="menu-opt-${i}" onclick="selectMenuOption(${i})">
+                        <span class="extra-icon">${escHtmlModal(e.icon)}</span>
+                        <span class="extra-label">${escHtmlModal(e.name)}</span>
+                        <span class="extra-price" style="margin-left: auto;">${e.price > 0 ? '+' + e.price.toFixed(2) + ' €' : '<small>Inclus</small>'}</span>
+                    </div>`;
+                }).join('');
+            }
             
             let btn = document.querySelector('.modal-add-btn');
             if (currentMenuStepCounter < menuStepsConfig.length - 1) {

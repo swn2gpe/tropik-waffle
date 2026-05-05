@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Entity;
 
 use App\Repository\OrderRepository;
@@ -22,15 +21,14 @@ class Order
 
     /**
      * @ORM\ManyToOne(targetEntity="App\Entity\User")
-     * @ORM\JoinColumn(nullable=true)
+     * @ORM\JoinColumn(nullable=true, onDelete="SET NULL")
      */
     private ?User $user = null;
 
     /**
-     * Statut : pending, confirmed, cancelled
      * @ORM\Column(type="string", length=50)
      */
-    private string $status = 'confirmed';
+    private string $status = 'En attente';
 
     /**
      * Mode : sur-place | emporter
@@ -59,12 +57,27 @@ class Order
     private float $discount = 0.0;
 
     /**
+     * @ORM\Column(type="boolean")
+     */
+    private bool $isPaid = false;
+
+    /**
+     * @ORM\Column(type="string", length=500, nullable=true)
+     */
+    private ?string $deliveryAddress = null;
+
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private ?string $customerNote = null;
+
+    /**
      * @ORM\Column(type="datetime")
      */
     private \DateTimeInterface $createdAt;
 
     /**
-     * @ORM\OneToMany(targetEntity="App\Entity\OrderItem", mappedBy="order", cascade={"persist", "remove"})
+     * @ORM\OneToMany(targetEntity="App\Entity\OrderItem", mappedBy="orderRef", cascade={"persist", "remove"})
      */
     private Collection $items;
 
@@ -96,6 +109,15 @@ class Order
 
     public function getDiscount(): float { return $this->discount; }
     public function setDiscount(float $discount): self { $this->discount = $discount; return $this; }
+
+    public function getIsPaid(): bool { return $this->isPaid; }
+    public function setIsPaid(bool $paid): self { $this->isPaid = $paid; return $this; }
+
+    public function getDeliveryAddress(): ?string { return $this->deliveryAddress; }
+    public function setDeliveryAddress(?string $addr): self { $this->deliveryAddress = $addr; return $this; }
+
+    public function getCustomerNote(): ?string { return $this->customerNote; }
+    public function setCustomerNote(?string $note): self { $this->customerNote = $note; return $this; }
 
     public function getCreatedAt(): \DateTimeInterface { return $this->createdAt; }
 
